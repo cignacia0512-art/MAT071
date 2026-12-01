@@ -1,0 +1,1610 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>FIS111 Certamen 2</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
+<style>
+/* Layout: a single "video player" — 1280x720 stage scaled to fit, captions + chapters below. Single deliberate dark look. */
+:root{
+  --bg:#060608; --bg2:#0d0d12; --bg3:#15151c; --grid:rgba(190,185,255,.05);
+  --line:#7d7b88; --line2:#44434d; --ink:#eeedf3; --dim:#9a98a6; --faint:#5e5c68;
+  --acc:#b48cff; --acc-soft:rgba(180,140,255,.12);
+  --peso:#57d4c2; --normal:#eeedf3; --roce:#ff6b7d; --ten:#b48cff; --ela:#f4b55c; --acel:#ff8fd0; --vel:#8fc7ff;
+  --K:#b48cff; --Ug:#57d4c2; --Ue:#f4b55c;
+  --f-disp:'Archivo',ui-sans-serif,system-ui,sans-serif;
+  --f-body:'Figtree',ui-sans-serif,system-ui,sans-serif;
+  --f-math:'STIX Two Text','Cambria Math',Cambria,Georgia,serif;
+  --f-mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:dark;
+}
+html,body{background:var(--bg);color:var(--ink)}
+body{font-family:var(--f-body);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px}
+.wrap{max-width:1240px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.top .kick{font-family:var(--f-mono);font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--acc)}
+.top h1{font-family:var(--f-disp);font-stretch:112%;font-weight:800;font-size:clamp(22px,3.2vw,32px);letter-spacing:-.01em;margin:4px 0 0;text-wrap:balance}
+.top p{margin:0;color:var(--dim);font-size:14px;font-family:var(--f-mono)}
+
+#player{background:#000;border-radius:14px;overflow:hidden;border:1px solid #1c1b23;position:relative}
+#player:fullscreen{border-radius:0;border:0;display:flex;flex-direction:column;justify-content:center;background:#000}
+#frame{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;background:var(--bg);margin:0 auto;max-width:100%}
+#stage{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;overflow:hidden;
+  background:
+    radial-gradient(ellipse at 50% 45%,rgba(0,0,0,0) 35%,rgba(0,0,0,.78) 100%),
+    linear-gradient(var(--grid) 2px,transparent 2px) 0 0/80px 80px,
+    linear-gradient(90deg,var(--grid) 2px,transparent 2px) 0 0/80px 80px,
+    var(--bg);
+  animation:drift 90s linear infinite}
+@keyframes drift{to{background-position:0 0,0 80px,80px 0,0 0}}
+.mark{position:absolute;right:26px;bottom:20px;font-family:var(--f-mono);font-size:15px;letter-spacing:.12em;color:var(--faint);z-index:5}
+
+#big{position:absolute;inset:0;margin:auto;width:116px;height:116px;border-radius:50%;border:2px solid var(--acc);background:rgba(10,8,16,.75);color:var(--ink);cursor:pointer;display:grid;place-items:center;z-index:6;box-shadow:0 0 60px rgba(180,140,255,.35);transition:transform .2s}
+#big:hover{transform:scale(1.06)}
+#big svg{width:44px;height:44px;margin-left:6px}
+#resume{position:absolute;left:50%;bottom:18px;translate:-50% 0;z-index:7;display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+#resume button{font:600 14px var(--f-body);color:var(--ink);background:rgba(20,18,28,.92);border:1px solid var(--acc);border-radius:999px;padding:8px 14px;cursor:pointer}
+#resume button+button{border-color:#2d2c36;color:var(--dim)}
+
+#ctl{display:flex;flex-direction:column;gap:6px;padding:10px 12px 10px;background:#000}
+#bar{position:relative;height:20px;cursor:pointer;touch-action:none;outline:none}
+#bar .tr{position:absolute;left:0;right:0;top:8px;height:4px;background:#2a2932;border-radius:2px}
+#bar .fill{position:absolute;left:0;top:8px;height:4px;background:var(--acc);border-radius:2px;width:0}
+#bar .knob{position:absolute;top:4px;width:12px;height:12px;border-radius:50%;background:#fff;translate:-50% 0;left:0;box-shadow:0 0 0 3px rgba(180,140,255,.35)}
+#bar .tick{position:absolute;top:8px;width:3px;height:4px;background:#000;translate:-50% 0}
+#bar:focus-visible .tr{outline:2px solid var(--acc);outline-offset:4px}
+#tip{position:absolute;bottom:22px;translate:-50% 0;background:#16151d;border:1px solid #2d2c36;color:var(--ink);font:500 12px var(--f-body);padding:5px 9px;border-radius:7px;white-space:nowrap;pointer-events:none}
+.row{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+button.ic{background:none;border:0;color:var(--ink);width:40px;height:36px;border-radius:8px;display:grid;place-items:center;cursor:pointer;padding:0}
+button.ic svg{width:22px;height:22px}
+button.ic:hover{background:#1a1a21}
+button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+#time{font-family:var(--f-mono);font-size:13px;color:var(--dim);margin:0 8px;font-variant-numeric:tabular-nums;white-space:nowrap}
+#chName{font-size:13px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1 1 120px}
+button.tx{font:600 13px var(--f-mono);color:var(--ink);background:#15151b;border:1px solid #2a2930;border-radius:8px;padding:7px 10px;cursor:pointer;white-space:nowrap}
+button.tx[aria-pressed="true"]{border-color:var(--acc);color:var(--acc)}
+button.tx:disabled{opacity:.45;cursor:not-allowed}
+#cap{padding:16px 20px 18px;background:var(--bg2);border-top:1px solid #1c1b23;min-height:118px}
+#cap .ct{font-family:var(--f-mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--acc);margin-bottom:6px}
+#cap .cx{font-size:clamp(16px,2.1vw,20px);line-height:1.55;color:var(--ink);max-width:78ch;text-wrap:pretty}
+#player:fullscreen #cap{min-height:0}
+
+section h3{font-family:var(--f-disp);font-stretch:110%;font-weight:800;font-size:20px;margin:6px 0 10px}
+.chs{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.chs button{text-align:left;background:var(--bg2);border:1px solid #1d1c25;border-radius:10px;padding:12px 14px;color:var(--ink);cursor:pointer;display:flex;gap:12px;align-items:flex-start;min-width:0}
+.chs button:hover{border-color:#34333e}
+.chs button.on{border-color:var(--acc);background:#120f1b}
+.chs .n{font-family:var(--f-mono);color:var(--faint);font-size:13px;padding-top:2px;font-variant-numeric:tabular-nums}
+.chs .t{font-weight:600;font-size:15px;display:block}
+.chs .s{display:block;color:var(--dim);font-size:13px;margin-top:2px}
+.keys{color:var(--dim);font-size:13px;margin:0}
+kbd,.kb{font-family:var(--f-mono);font-size:.85em;border:1px solid #34333e;border-bottom-width:2px;border-radius:5px;padding:1px 6px;background:#14141a;color:var(--ink)}
+
+[hidden]{display:none!important}
+/* ===== stage content ===== */
+.scene{position:absolute;inset:0;transition:opacity .75s ease,transform 1s cubic-bezier(.2,.8,.2,1),filter .75s ease}
+.scene.pre{opacity:0;transform:scale(1.04) translateY(10px);filter:blur(10px)}
+.scene.out{opacity:0;transform:scale(.97);filter:blur(8px);pointer-events:none}
+.scene svg.art{position:absolute;left:0;top:0;width:1280px;height:720px;overflow:visible}
+.hdr{position:absolute;left:64px;top:42px;right:64px}
+.hdr .tag{font-family:var(--f-mono);font-size:17px;letter-spacing:.14em;text-transform:uppercase;color:var(--acc)}
+.hdr h2{font-family:var(--f-disp);font-stretch:115%;font-weight:800;font-size:42px;margin:6px 0 0;letter-spacing:-.01em;color:var(--ink);line-height:1.1}
+
+.eq{position:absolute;font-family:var(--f-math);font-size:36px;color:var(--ink);white-space:nowrap;line-height:1.25}
+.eq i{font-style:italic}
+.eq .w{font-family:var(--f-body);font-style:normal;font-size:.68em;color:var(--dim);letter-spacing:.01em}
+.eq sub{font-size:.6em;vertical-align:-.3em;line-height:0;font-style:normal}
+.eq sup{font-size:.6em;vertical-align:.62em;line-height:0}
+.eq.s{font-size:30px}.eq.xs{font-size:25px}.eq.l{font-size:50px}.eq.xl{font-size:70px}
+.eq.dim{color:var(--dim)}.eq.acc{color:var(--acc)}
+.eq.box{border:2px solid var(--acc);border-radius:10px;padding:6px 18px;background:rgba(180,140,255,.07);box-shadow:0 0 40px rgba(180,140,255,.16)}
+.c{translate:-50% 0}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 .12em;line-height:1.08;font-size:.9em}
+.fr>span:first-child{border-bottom:.055em solid currentColor;padding:0 .22em .05em}
+.fr>span:last-child{padding:.05em .22em 0}
+.rt{white-space:nowrap}
+.rt>.rad{border-top:.055em solid currentColor;padding:.04em .12em 0;margin-left:.03em;display:inline-block;line-height:1.15}
+.unit{font-style:normal;color:var(--dim)}
+.eq .hl,.eq.hl{color:var(--acc);text-shadow:0 0 24px rgba(180,140,255,.7)}
+.nt{position:absolute;font-family:var(--f-body);font-size:26px;line-height:1.38;color:var(--dim);white-space:normal}
+.nt b{color:var(--ink);font-weight:600}
+.nt.acc{color:var(--acc)}
+.nt i{font-family:var(--f-math)}
+.pill.nc{text-transform:none;letter-spacing:.02em;font-size:18px}
+.pill{position:absolute;font-family:var(--f-mono);font-size:17px;letter-spacing:.1em;text-transform:uppercase;padding:7px 15px;border-radius:999px;border:1.5px solid currentColor;white-space:nowrap}
+.panel{position:absolute;border:1.5px solid var(--line2);border-radius:14px;background:rgba(16,16,22,.72)}
+.node{position:absolute;box-sizing:border-box;border:2px solid var(--line);border-radius:12px;padding:14px 18px;background:rgba(12,12,18,.9);font-family:var(--f-disp);font-stretch:108%;font-weight:700;font-size:27px;color:var(--ink);line-height:1.1}
+.node small{display:block;font-family:var(--f-math);font-weight:400;font-size:22px;color:var(--dim);margin-top:6px}
+.node small i{font-style:italic}.node small sub{font-size:.65em}
+.node.acc{border-color:var(--acc);box-shadow:0 0 30px rgba(180,140,255,.18)}
+.li{position:absolute;display:flex;gap:18px;align-items:baseline;font-size:28px;line-height:1.35;color:var(--dim);font-family:var(--f-body)}
+.li .num{font-family:var(--f-mono);font-size:19px;color:var(--acc);border:1.5px solid var(--acc);border-radius:50%;width:38px;height:38px;display:grid;place-items:center;flex:none;transform:translateY(-3px)}
+.li b{color:var(--ink);font-weight:600}
+.li i{font-family:var(--f-math)}
+.hk{position:absolute;font-family:var(--f-mono);font-size:18px;letter-spacing:.16em;text-transform:uppercase;color:var(--acc)}
+.hero{position:absolute;font-family:var(--f-disp);font-weight:900;font-stretch:112%;font-size:128px;letter-spacing:-.02em;line-height:1;color:var(--ink)}
+.hsub{position:absolute;font-family:var(--f-body);font-size:31px;color:var(--dim)}
+.card .cnum{position:absolute;left:140px;top:150px;font-family:var(--f-disp);font-weight:900;font-stretch:125%;font-size:150px;line-height:1;color:transparent;-webkit-text-stroke:2px var(--line)}
+.card .csub{position:absolute;left:146px;top:338px;font-family:var(--f-mono);font-size:20px;letter-spacing:.16em;text-transform:uppercase;color:var(--acc)}
+.card .cttl{position:absolute;left:140px;top:372px;font-family:var(--f-disp);font-weight:800;font-stretch:116%;font-size:82px;letter-spacing:-.015em;line-height:1.02;color:var(--ink);max-width:1000px}
+
+/* svg drawing */
+.art .ln{stroke:var(--line);stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.art .ln2{stroke:var(--line2);stroke-width:2.2;fill:none}
+.art .dashl{stroke-dasharray:7 9}
+.art .obj{fill:#111117;stroke:#a19faa;stroke-width:3}
+.art .spr{fill:none;stroke:#cfcdd8;stroke-width:3;stroke-linejoin:round;stroke-linecap:round}
+.art .hatch{stroke:var(--line2);stroke-width:2}
+.art text{font-family:var(--f-math);font-size:30px;fill:var(--ink)}
+.art .lab{font-style:italic}
+.art .sm{font-family:var(--f-body);font-size:22px;fill:var(--dim)}
+.art .smacc{font-family:var(--f-body);font-size:22px;fill:var(--acc)}
+.art .arr line{stroke:currentColor;stroke-width:4.5;stroke-linecap:round}
+.art .arr polygon{fill:currentColor}
+.art .arr text{fill:currentColor;font-style:italic;font-size:29px;paint-order:stroke;stroke:#060608;stroke-width:6px}
+.art .dim line{stroke:var(--dim);stroke-width:1.6}
+.art .dim text{fill:var(--dim);font-size:25px;font-style:italic;paint-order:stroke;stroke:#060608;stroke-width:6px}
+.art .ang path{fill:none;stroke:var(--acc);stroke-width:2.2}
+.art .ang text{fill:var(--acc);font-size:26px;font-style:italic}
+.art .dot{fill:var(--ink)}
+
+/* bars (energy diagrams) */
+.bars{position:absolute;width:210px;font-family:var(--f-math)}
+.btl{font-family:var(--f-disp);font-weight:800;font-stretch:110%;font-size:26px;text-align:center;margin-bottom:6px;color:var(--ink)}
+.bcols{height:200px;display:flex;align-items:flex-end;justify-content:center;gap:12px;border-bottom:2px solid var(--line)}
+.bc{width:50px;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
+.bf{width:100%;height:calc(var(--h,0) * 100%);border-radius:4px 4px 0 0;transition:height 1s cubic-bezier(.2,.8,.2,1);box-shadow:0 0 26px -6px currentColor}
+.bv{font-size:20px;color:var(--ink);margin-bottom:4px;white-space:nowrap;min-height:24px}
+.bls{display:flex;justify-content:center;gap:12px;margin-top:6px}
+.bls span{width:50px;text-align:center;font-style:italic;font-size:23px;color:var(--dim)}
+.bls sub{font-size:.62em;font-style:normal}
+.be{text-align:center;font-size:21px;margin-top:4px;color:var(--ink);min-height:28px;white-space:nowrap}
+.be i{font-style:italic}.be sub{font-size:.6em;font-style:normal}.be sup{font-size:.6em}
+.bars.sm .bcols{height:130px}.bars.sm .bc{width:42px}.bars.sm .bls span{width:42px}.bars.sm .btl{font-size:22px}
+
+/* beat-driven visibility */
+.scene [data-b]{opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .8s cubic-bezier(.2,.8,.2,1),filter .4s ease,color .4s ease}
+.scene [data-b].vis{opacity:1;transform:none}
+.scene .draw[data-b]{opacity:1;transform:none;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.2s cubic-bezier(.6,0,.2,1),opacity .5s ease}
+.scene .draw[data-b].vis{stroke-dashoffset:0}
+.scene .gone,.scene .draw.gone{opacity:0!important}
+.scene g.hl,.scene .node.hl,.scene .pill.hl{filter:drop-shadow(0 0 12px rgba(180,140,255,.8))}
+@media (prefers-reduced-motion:reduce){
+  #stage{animation:none}
+  .scene,.scene [data-b]{transition-duration:.01s!important}
+}
+@media (max-width:560px){
+  #cap{padding:12px 14px 14px}
+  #chName{display:none}
+}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div><div class="kick">FIS111 · Física General Mecánica</div><h1>Certamen 2: la clase completa</h1></div>
+    <p id="dur"></p>
+  </header>
+
+  <div id="player">
+    <div id="frame">
+      <div id="stage"></div>
+      <div class="mark">FIS111</div>
+      <button id="big" aria-label="Reproducir la clase"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l12-7.5z"/></svg></button>
+      <div id="resume" hidden><button id="bRes"></button><button id="bRes0">Desde el inicio</button></div>
+    </div>
+    <div id="ctl">
+      <div id="bar" tabindex="0" role="slider" aria-label="Progreso de la clase" aria-valuemin="0"><div class="tr"></div><div class="fill"></div><div class="knob"></div><div id="tip" hidden></div></div>
+      <div class="row">
+        <button class="ic" id="bPrev" aria-label="Paso anterior"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
+        <button class="ic" id="bPlay" aria-label="Reproducir"><svg viewBox="0 0 24 24" fill="currentColor"><path id="icPlay" d="M7 4.5v15l12-7.5z"/></svg></button>
+        <button class="ic" id="bNext" aria-label="Paso siguiente"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
+        <span id="time">0:00 / 0:00</span>
+        <span id="chName"></span>
+        <button class="tx" id="bVoice" aria-pressed="false" title="Narración con la voz del navegador">Voz: no</button>
+        <button class="tx" id="bSpeed" title="Velocidad">1×</button>
+        <button class="ic" id="bFs" aria-label="Pantalla completa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+      </div>
+    </div>
+    <div id="cap"><div class="ct" id="capTag"></div><div class="cx" id="capTx"></div></div>
+  </div>
+
+  <section>
+    <h3>Capítulos</h3>
+    <div class="chs" id="chs"></div>
+  </section>
+  <p class="keys">Atajos: <kbd>Espacio</kbd> pausa · <kbd>←</kbd> <kbd>→</kbd> paso anterior o siguiente · <kbd>F</kbd> pantalla completa. Los subtítulos son la narración completa; la voz es opcional.</p>
+</div>
+
+<script>
+/* ================= helpers: math text ================= */
+function fr(a,b){return `<span class="fr"><span>${a}</span><span>${b}</span></span>`}
+function rt(x){return `<span class="rt">√<span class="rad">${x}</span></span>`}
+function M(s){
+  const keep=[];const K=h=>{keep.push(h);return '\u0001'+(keep.length-1)+'\u0001'};
+  s=s.replace(/\{\{(.*?)\}\}/g,(_,a)=>K(`<span class="w">${a}</span>`))
+     .replace(/\[([^\]]+)\]/g,(_,a)=>K(`<span class="unit">${a.replace(/\^(\d)/g,'<sup>$1</sup>')}</span>`))
+     .replace(/_\{([^}]*)\}/g,(_,a)=>K(`<sub>${a}</sub>`))
+     .replace(/_([A-Za-z0-9áéíóú]+)/g,(_,a)=>K(`<sub>${a}</sub>`))
+     .replace(/\^\{([^}]*)\}/g,'<sup>$1</sup>').replace(/\^([0-9]+)/g,'<sup>$1</sup>');
+  s=s.split(/(<[^>]+>)/).map(p=>p[0]==='<'?p:p.replace(/(^|[^A-Za-zÀ-ÿ\u0001])([A-Za-zμωθαδφ])(?![A-Za-zÀ-ÿ])/g,'$1<i>$2</i>')).join('');
+  return s.replace(/\u0001(\d+)\u0001/g,(_,i)=>keep[+i]);
+}
+/* ================= helpers: beat attrs ================= */
+function ab(b){if(b==null||b===false)return '';if(typeof b!=='object')return ` data-b="${b}"`;let s='';if(b.b!=null)s+=` data-b="${b.b}"`;if(b.x!=null)s+=` data-x="${b.x}"`;if(b.d!=null)s+=` data-d="${b.d}"`;if(b.hl!=null)s+=` data-hl="${b.hl}"`;return s}
+const hasB=b=>b!=null&&b!==false&&(typeof b!=='object'||b.b!=null);
+/* ================= helpers: html ================= */
+function Q(x,y,s,b,cls=''){return `<div class="eq ${cls}" style="left:${x}px;top:${y}px"${ab(b)}>${M(s)}</div>`}
+function N(x,y,w,s,b,cls=''){return `<div class="nt ${cls}" style="left:${x}px;top:${y}px;width:${w}px"${ab(b)}>${s}</div>`}
+function P(x,y,s,col,b,c=''){return `<div class="pill ${c}" style="left:${x}px;top:${y}px;color:var(--${col})"${ab(b)}>${s}</div>`}
+function LI(x,y,n,s,b,w=1080){return `<div class="li" style="left:${x}px;top:${y}px;width:${w}px"${ab(b)}><span class="num">${n}</span><span>${s}</span></div>`}
+function node(x,y,w,t,s,b,cls=''){return `<div class="node ${cls}" style="left:${x}px;top:${y}px;width:${w}px"${ab(b)}>${t}<small>${M(s)}</small></div>`}
+function svg(s){return `<svg class="art" viewBox="0 0 1280 720">${s}</svg>`}
+function bars(id,x,y,t,b,cls=''){return `<div class="bars ${cls}" id="${id}" style="left:${x}px;top:${y}px"${ab(b)}><div class="btl">${t}</div><div class="bcols">${['K','Ug','Ue'].map(k=>`<div class="bc"><span class="bv"></span><div class="bf" style="background:var(--${k});color:var(--${k})"></div></div>`).join('')}</div><div class="bls"><span>K</span><span>U<sub>g</sub></span><span>U<sub>e</sub></span></div><div class="be"></div></div>`}
+function setB(r,id,v,lab,e){const el=r.querySelector('#'+id);if(!el)return;el.querySelectorAll('.bc').forEach((c,i)=>{c.style.setProperty('--h',v[i]||0);c.querySelector('.bv').textContent=lab&&lab[i]!=null?lab[i]:''});el.querySelector('.be').innerHTML=e?M(e):''}
+/* ================= helpers: svg ================= */
+const sb=s=>`<tspan font-size="19" dy="7" font-style="normal">${s}</tspan>`;
+function ln(x1,y1,x2,y2,b,c='ln',st=''){return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="${c}${hasB(b)&&!/dashl/.test(c)?' draw':''}" pathLength="1"${st?` style="${st}"`:''}${ab(b)}/>`}
+function pth(d,b,c='ln',st=''){return `<path d="${d}" class="${c}${hasB(b)&&!/dashl/.test(c)?' draw':''}" pathLength="1"${st?` style="${st}"`:''}${ab(b)}/>`}
+function cir(cx,cy,r,b,c='ln'){return `<circle cx="${cx}" cy="${cy}" r="${r}" class="${c}${hasB(b)&&!/dashl/.test(c)?' draw':''}" pathLength="1"${ab(b)}/>`}
+function dot(x,y,b,r=6){return `<circle cx="${x}" cy="${y}" r="${r}" class="dot"${ab(b)}/>`}
+function tx(x,y,s,b,cls='',anc='middle'){return `<text x="${x}" y="${y}" text-anchor="${anc}" dominant-baseline="central" class="${cls}"${ab(b)}>${s}</text>`}
+function ageo(x1,y1,x2,y2){const a=Math.atan2(y2-y1,x2-x1),h=17,w=.42;return{a,ex:x2-Math.cos(a)*h*.6,ey:y2-Math.sin(a)*h*.6,pts:`${x2},${y2} ${x2-h*Math.cos(a-w)},${y2-h*Math.sin(a-w)} ${x2-h*Math.cos(a+w)},${y2-h*Math.sin(a+w)}`,lx:x2+Math.cos(a)*26,ly:y2+Math.sin(a)*26}}
+function arr(x1,y1,x2,y2,col,lab,b,lp,st=''){const g=ageo(x1,y1,x2,y2);const [lx,ly]=lp||[g.lx,g.ly];return `<g class="arr" style="color:var(--${col});${st}"${ab(b)}><line x1="${x1}" y1="${y1}" x2="${g.ex}" y2="${g.ey}"/><polygon points="${g.pts}"/>${lab?`<text x="${lx}" y="${ly}" text-anchor="middle" dominant-baseline="central">${lab}</text>`:''}</g>`}
+function darr(id,col,lab,b){return `<g class="arr" id="${id}" style="color:var(--${col})"${ab(b)}><line/><polygon/>${lab?`<text text-anchor="middle" dominant-baseline="central">${lab}</text>`:''}</g>`}
+function setArr(r,id,x1,y1,x2,y2,lp){const e=r.querySelector('#'+id);if(!e)return;const g=ageo(x1,y1,x2,y2);const l=e.querySelector('line');l.setAttribute('x1',x1);l.setAttribute('y1',y1);l.setAttribute('x2',g.ex);l.setAttribute('y2',g.ey);e.querySelector('polygon').setAttribute('points',g.pts);const t=e.querySelector('text');if(t){const p=lp||[g.lx,g.ly];t.setAttribute('x',p[0]);t.setAttribute('y',p[1])}}
+function blk(x,y,w,h,lab,b,id){return `<g${id?` id="${id}"`:''}${ab(b)}><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5" class="obj"/>${lab?tx(x+w/2,y+h/2,lab,null,'lab'):''}</g>`}
+function ball(x,y,r,lab,b,id){return `<g${id?` id="${id}"`:''}${ab(b)}><circle cx="${x}" cy="${y}" r="${r}" class="obj"/>${lab?tx(x,y,lab,null,'lab'):''}</g>`}
+function gnd(x1,x2,y,b,red){let h='';for(let x=x1+12;x<=x2;x+=22)h+=`<line x1="${x}" y1="${y+2}" x2="${x-12}" y2="${y+15}" class="hatch"/>`;return `<g${ab(b)}><line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" class="ln"${red?' style="stroke:var(--roce)"':''}/>${h}</g>`}
+function wall(x,y1,y2,b,side=-1){let h='';for(let y=y1+10;y<=y2;y+=20)h+=`<line x1="${x}" y1="${y}" x2="${x+side*13}" y2="${y+10}" class="hatch"/>`;return `<g${ab(b)}><line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}" class="ln"/>${h}</g>`}
+function ceil(x1,x2,y,b){let h='';for(let x=x1+12;x<=x2;x+=22)h+=`<line x1="${x}" y1="${y-2}" x2="${x-12}" y2="${y-15}" class="hatch"/>`;return `<g${ab(b)}><line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" class="ln"/>${h}</g>`}
+function springPts(x1,y1,x2,y2,n=9,w=15){const L=Math.hypot(x2-x1,y2-y1)||1,ux=(x2-x1)/L,uy=(y2-y1)/L,nx=-uy,ny=ux,lead=Math.min(16,L*.12);const p=[[x1,y1],[x1+ux*lead,y1+uy*lead]];const m=2*n;for(let i=0;i<m;i++){const s=lead+(L-2*lead)*(i+.5)/m,sd=(i%2?-1:1)*w;p.push([x1+ux*s+nx*sd,y1+uy*s+ny*sd])}p.push([x2-ux*lead,y2-uy*lead],[x2,y2]);return p.map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join(' ')}
+function spr(id,x1,y1,x2,y2,b,n,w){return `<polyline${id?` id="${id}"`:''} class="spr" points="${springPts(x1,y1,x2,y2,n,w)}"${ab(b)}/>`}
+function setSpr(r,id,x1,y1,x2,y2,n,w){const e=r.querySelector('#'+id);if(e)e.setAttribute('points',springPts(x1,y1,x2,y2,n,w))}
+function dim(x1,y1,x2,y2,lab,b,lx,ly){const a=Math.atan2(y2-y1,x2-x1),nx=-Math.sin(a)*9,ny=Math.cos(a)*9;return `<g class="dim"${ab(b)}><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/><line x1="${x1-nx}" y1="${y1-ny}" x2="${x1+nx}" y2="${y1+ny}"/><line x1="${x2-nx}" y1="${y2-ny}" x2="${x2+nx}" y2="${y2+ny}"/>${lab?`<text x="${lx??(x1+x2)/2}" y="${ly??(y1+y2)/2}" text-anchor="middle" dominant-baseline="central">${lab}</text>`:''}</g>`}
+function arc(cx,cy,r,a1,a2,lab,b,lr){lr=lr??r+24;const R=Math.PI/180,P=a=>[cx+r*Math.cos(a*R),cy-r*Math.sin(a*R)];const [x1,y1]=P(a1),[x2,y2]=P(a2);const lg=Math.abs(a2-a1)>180?1:0,sw=a2>a1?0:1,am=(a1+a2)/2*R;return `<g class="ang"${ab(b)}><path d="M${x1.toFixed(1)} ${y1.toFixed(1)} A${r} ${r} 0 ${lg} ${sw} ${x2.toFixed(1)} ${y2.toFixed(1)}"/>${lab?`<text x="${(cx+lr*Math.cos(am)).toFixed(1)}" y="${(cy-lr*Math.sin(am)).toFixed(1)}" text-anchor="middle" dominant-baseline="central">${lab}</text>`:''}</g>`}
+/* ================= helpers: motion ================= */
+function pick(j,o){let v;for(const k of Object.keys(o).map(Number).sort((a,b)=>a-b))if(k<=j)v=o[k];return v}
+function tween(r,key,dur,fn){r._tw=r._tw||{};const id={};r._tw[key]=id;const t0=performance.now();const e=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;function st(now){if(r._tw[key]!==id)return;const p=Math.min(1,(now-t0)/(dur*1000));fn(e(p));if(p<1)requestAnimationFrame(st)}requestAnimationFrame(st)}
+function animv(r,key,to,dur,fn,instant){r._v=r._v||{};const from=r._v[key];r._v[key]=to;if(instant||from==null){fn(to);return}const isA=Array.isArray(to);tween(r,key,dur,p=>fn(isA?to.map((v,i)=>from[i]+(v-from[i])*p):from+(to-from)*p))}
+function setT(r,id,x,y){const e=r.querySelector('#'+id);if(e)e.setAttribute('transform',`translate(${x},${y})`)}
+
+/* ================= content registry ================= */
+const CHS=[],SC=[];let _ch=null;
+function CH(title,sub,narr){_ch={title,sub,scenes:[],i:CHS.length};CHS.push(_ch);if(narr)S({card:true,title,beats:[narr]})}
+function S(o){o.ch=_ch;o.i=SC.length;SC.push(o);_ch.scenes.push(o)}
+</script>
+<script>
+/* ===================== INTRO ===================== */
+CH('Introducción','Cómo usar esta clase',null);
+
+S({noHdr:true,title:'Certamen 2',
+html:`
+<div class="hk" style="left:90px;top:168px" data-b="0">FIS111 · USM · 2do semestre 2026</div>
+<div class="hero" style="left:84px;top:204px" data-b="0" data-d=".15">Certamen 2</div>
+<div class="hsub" style="left:90px;top:372px" data-b="0" data-d=".3">Hooke · Circular · Trabajo · Energía</div>
+${N(90,462,560,'Clases <b>10, 11, 12, 13, 14, 15</b> y <b>17</b>, desde cero y paso a paso.',1)}
+${N(90,566,600,'<span class="kb">Espacio</span> pausa &nbsp;·&nbsp; <span class="kb">←</span> <span class="kb">→</span> paso anterior o siguiente &nbsp;·&nbsp; velocidad abajo a la derecha',2)}
+${svg(`
+  ${cir(1080,300,115,0,'ln2')}
+  <circle cx="1080" cy="300" r="5" fill="var(--line)"/>
+  <g id="h_ball"><circle r="16" class="obj"/></g>
+  ${darr('h_v','vel','',0)}
+  ${darr('h_a','acel','',0)}
+  ${gnd(720,1220,640,0)}
+  ${wall(720,540,640,0)}
+  <polyline id="h_spr" class="spr"/>
+  <g id="h_blk">${blk(-50,-70,100,70,'m')}</g>
+`)}`,
+beats:[
+`Hola. Esta es una clase completa para el certamen 2 de FIS111. Vamos a ver todo desde cero, paso a paso, sin saltarnos nada, como si nunca hubieras visto la materia.`,
+`El certamen junta las clases 10 a 17: la ley de Hooke, la dinámica en movimiento circular, el trabajo, la energía cinética, las energías potenciales y la energía mecánica. Al final resolvemos juntos los problemas de ejercitación del certamen, los de la clase 17.`,
+`Un consejo antes de partir: pausa con la barra espaciadora cuando quieras, retrocede con la flecha izquierda, y cambia la velocidad abajo a la derecha. Si algo no te queda claro, vuelve atrás. Para eso está. Y si quieres, puedes activar la voz.`],
+loop(st,r){const a=st*.9,x=1080+115*Math.cos(a),y=300-115*Math.sin(a);setT(r,'h_ball',x,y);setArr(r,'h_v',x,y,x-Math.sin(a)*85,y-Math.cos(a)*85);setArr(r,'h_a',x,y,x-Math.cos(a)*65,y+Math.sin(a)*65);
+  const bx=960+60*Math.sin(st*2.2);setT(r,'h_blk',bx,640);setSpr(r,'h_spr',720,605,bx-50,605,9,14)}
+});
+
+S({title:'El mapa del certamen',
+html:`
+${node(90,250,260,'Newton','ΣF = m a',0,'acc')}
+${node(560,176,290,'Ley de Hooke','{{clase 10}}',1)}
+${node(560,326,290,'Mov. circular','{{clases 10 y 11}}',1)}
+${node(90,500,230,'Trabajo','W = F d cos α',{b:2})}
+${node(390,500,230,'E. cinética','K = ½ m v^2',{b:2,d:.3})}
+${node(690,500,230,'Potenciales','U_g {{y}} U_e',{b:2,d:.6})}
+${node(990,500,230,'E. mecánica','E = K + U_g + U_e',{b:2,d:.9},'acc')}
+${svg(`${arr(352,290,552,224,'line','',1)}${arr(352,290,552,372,'line','',1)}
+${arr(324,548,384,548,'line','',{b:2,d:.15})}${arr(624,548,684,548,'line','',{b:2,d:.45})}${arr(924,548,984,548,'line','',{b:2,d:.75})}`)}
+${Q(910,190,'g = 10 [m/s^2]',3,'l box')}
+${N(910,292,320,'Si el enunciado da otro valor, se usa el del enunciado.',3)}`,
+beats:[
+`Primero, el mapa. Todo el certamen se apoya en una idea que ya conoces: la segunda ley de Newton. La suma de fuerzas es igual a la masa por la aceleración.`,
+`Con Newton armamos la primera mitad del certamen: la ley de Hooke, que nos dice cuánto empuja un resorte, y el movimiento circular, que nos dice qué aceleración tiene algo que gira, y qué fuerza la produce.`,
+`La segunda mitad es una cadena de cuatro eslabones: trabajo, energía cinética, energías potenciales y energía mecánica. Cada eslabón se construye con el anterior. Si entiendes cada uno en orden, el último sale casi solo.`,
+`Una convención importante: en los ejemplos de este curso se usa g igual a 10 metros por segundo al cuadrado, así que nosotros también. Pero si un enunciado te da otro valor, como 9,8, usas el del enunciado. Siempre manda el enunciado.`]
+});
+
+S({title:'Código de colores',
+html:(()=>{const F=[['peso','Peso','P = m g'],['normal','Normal','N'],['roce','Roce','f = μ N'],['ten','Tensión o fuerza aplicada','T, F'],['ela','Fuerza del resorte','F_e = k x'],['acel','Aceleración','a'],['vel','Velocidad','v']];
+let s='',h='';F.forEach((f,k)=>{const y=205+66*k;s+=arr(110,y,220,y,f[0],'',{b:0,d:k*.08});h+=`<div class="nt" style="left:250px;top:${y-19}px;width:420px;color:var(--${f[0]})"${ab({b:0,d:k*.08})}><b style="color:inherit">${f[1]}</b> <span style="font-family:var(--f-math);color:var(--dim)">${M(f[2])}</span></div>`});
+return svg(s)+h+bars('lg',820,190,'Energías',1)+N(780,520,440,'<b style="color:var(--K)">K</b>: movimiento · <b style="color:var(--Ug)">U<sub>g</sub></b>: altura · <b style="color:var(--Ue)">U<sub>e</sub></b>: resorte',1)})(),
+beats:[
+`Para que todo sea fácil de seguir, cada cosa tendrá siempre el mismo color. Las fuerzas: el peso en turquesa, la normal en blanco, el roce en rojo, la tensión o las fuerzas que aplica alguien en morado, y la fuerza del resorte en amarillo. La aceleración va en rosado y la velocidad en celeste.`,
+`Y las energías: la energía cinética, K, en morado. La potencial gravitatoria, U g, en turquesa. Y la potencial elástica, U e, en amarillo. Cuando veas esos colores, ya sabes de qué estamos hablando.`],
+on(j,r){setB(r,'lg',j>=1?[.9,.65,.45]:[0,0,0])}
+});
+
+/* ===================== HOOKE ===================== */
+CH('Ley de Hooke','Clase 10','Capítulo uno: la ley de Hooke. Es corto, pero lo vas a usar en todo lo que viene, así que vamos con calma.');
+
+S({title:'¿Qué hace un resorte?',
+html:(()=>{const row=(y,bx,b)=>wall(110,y-50,y+42,b)+gnd(110,720,y+35,b)+spr('',110,y,bx,y,b,9,15)+blk(bx,y-35,100,70,'m',b);
+return svg(`
+<g data-b="0"><line x1="420" y1="185" x2="420" y2="625" class="ln2 dashl"/></g>${tx(420,168,'l₀',0,'lab')}
+${row(250,420,0)}${row(400,560,1)}${row(550,300,2)}
+${arr(560,400,470,400,'ela','F'+sb('e'),{b:1,hl:'3'},[515,372])}
+${dim(420,462,560,462,'x',1,490,488)}
+${arr(400,550,490,550,'ela','F'+sb('e'),{b:2,hl:'3'},[445,522])}
+${dim(300,612,420,612,'x',2,360,638)}
+`)+N(780,228,440,'<b>Largo natural:</b> no hace fuerza.',0)+N(780,378,440,'<b>Estirado:</b> tira hacia l₀.',1)+N(780,528,440,'<b>Comprimido:</b> empuja hacia l₀.',2)+P(780,640,'Siempre apunta hacia el largo natural','acc',3)})(),
+beats:[
+`Empecemos por el resorte. Todo resorte tiene un largo natural, que llamamos l sub cero. Es el largo que tiene cuando nadie lo estira ni lo comprime. En ese estado, el resorte no hace ninguna fuerza.`,
+`Si tiras del bloque y estiras el resorte una distancia x, el resorte tira de vuelta, hacia la izquierda. Quiere volver a su largo natural.`,
+`Si empujas el bloque y comprimes el resorte, el resorte empuja de vuelta, ahora hacia la derecha. Otra vez: quiere volver a su largo natural.`,
+`Esa es la idea clave. La fuerza del resorte siempre apunta hacia la posición de largo natural. Por eso se le llama fuerza restauradora: restaura, devuelve al cuerpo a esa posición.`]
+});
+
+S({title:'La ley de Hooke',
+html:`
+${N(90,180,620,'Si lo estiras el doble, <b>tira el doble</b>.',0)}
+<div class="eq xl" style="left:90px;top:236px" data-b="1"><i>F</i><sub>e</sub> = <span data-hl="4">−</span><span data-hl="2"><i>k</i></span><span data-hl="3"> <i>x</i></span></div>
+${N(90,370,600,'<b>k</b>: constante elástica, en N/m. Mide qué tan duro es el resorte.',2)}
+${N(90,458,600,'<b>x</b>: deformación = largo actual − largo natural. <b>No</b> es el largo del resorte.',3)}
+${N(90,548,600,'<b>Signo −</b>: la fuerza va contra la deformación. En la práctica usas <i>k x</i> para el tamaño y el sentido lo sacas del dibujo.',4)}
+${svg(`
+${arr(760,450,1215,450,'line','',5)}${arr(980,645,980,240,'line','',5)}
+${ln(800,270,1160,630,5,'ln','stroke:var(--ela);stroke-width:4')}
+${tx(1232,450,'x',5,'lab')}${tx(980,218,'F'+sb('e,x'),5,'lab')}
+${tx(1090,560,'pendiente −k',5,'smacc','start')}
+${tx(840,300,'comprimido',5,'sm','start')}${tx(1000,640,'estirado',5,'sm','start')}`)}`,
+beats:[
+`Robert Hooke midió esto y encontró algo muy simple: la fuerza del resorte es proporcional a cuánto lo deformas. Si lo estiras el doble, tira el doble. Si lo estiras el triple, tira el triple.`,
+`Se escribe así: F e igual a menos k por x. Vamos pieza por pieza, porque cada símbolo importa.`,
+`k es la constante elástica. Se mide en newton por metro y dice qué tan duro es el resorte. Un k grande es un resorte duro, como el de la suspensión de un auto. Un k chico es un resorte blando, como el de un lápiz.`,
+`x es la deformación: cuánto se estiró o se comprimió el resorte respecto a su largo natural. Ojo: no es el largo del resorte. Es el largo actual menos el largo natural. Confundir esto es el error número uno en los certámenes.`,
+`El signo menos dice que la fuerza va en contra de la deformación. Si x apunta a la derecha, la fuerza apunta a la izquierda. En la mayoría de los problemas trabajas con el tamaño de la fuerza, k por x, y el sentido lo sacas del dibujo.`,
+`Si graficas la fuerza contra x, obtienes una recta que pasa por el origen, con pendiente menos k. Cuando comprimes, x es negativa y la fuerza positiva; cuando estiras, al revés. Guarda este gráfico en la mente: lo usaremos para la energía potencial elástica.`]
+});
+
+S({title:'Ejemplo: colgar una masa',
+html:`${svg(`
+${ceil(180,440,190,0)}
+${dim(160,190,160,390,'20 cm',0,108,290)}
+<g data-b="0"><line x1="175" y1="390" x2="420" y2="390" class="ln2 dashl"/></g>${tx(445,390,'l₀',0,'lab','start')}
+${spr('sp13',280,190,280,390,0,8,18)}
+<g id="bk13">${blk(220,390,120,90,'10 kg',0)}</g>
+${dim(160,390,160,450,'x',1,135,420)}
+<g data-b="5"><line id="rope13" x1="330" y1="408" x2="420" y2="190" style="stroke:var(--ten);stroke-width:3"/></g>
+<g data-b="1" data-x="5">${dot(500,470)}${arr(500,470,500,375,'ela','k x',null,[540,388])}${arr(500,470,500,570,'peso','m g',null,[548,560])}${tx(500,620,'DCL',null,'sm')}</g>
+<g data-b="5">${dot(560,470)}${arr(548,470,548,422,'ela','k x',null,[510,428])}${arr(572,470,572,385,'ten','T',null,[600,392])}${arr(560,470,560,570,'peso','m g',null,[608,560])}${tx(560,620,'DCL',null,'sm')}</g>
+`)}
+${Q(700,185,'{{equilibrio:}} ΣF = 0  →  k x = m g',2,'s')}
+${Q(700,248,`x = ${fr('m g','k')} = ${fr('10 · 10','1000')} = 0,10 [m]`,3,'s')}
+${Q(700,345,'x = 10 [cm]',3,'s box')}
+${Q(700,425,'L = l_0 + x = 20 + 10 = 30 [cm]',4,'s')}
+${Q(700,498,'k x + T = m g',5,'s')}
+${Q(700,560,`x = ${fr('100 − 70','1000')} = 0,03 [m]`,5,'s box')}`,
+beats:[
+`Ejemplo de la clase 10. Tenemos un resorte de constante k igual a 1000 newton por metro y largo natural 20 centímetros. Le colgamos una masa de 10 kilos. ¿Cuánto se estira?`,
+`Paso uno: el diagrama de cuerpo libre de la masa. Hay dos fuerzas. El peso, m g, hacia abajo. Y la fuerza del resorte, k x, hacia arriba, porque el resorte está estirado y tira de vuelta hacia su largo natural.`,
+`Paso dos: la masa queda colgando quieta, en equilibrio. Eso significa aceleración cero, o sea fuerza neta cero. Las fuerzas hacia arriba igualan a las fuerzas hacia abajo: k x igual a m g.`,
+`Paso tres: despejamos x. x es igual a m g dividido por k. Reemplazamos: 10 por 10, dividido por 1000. Eso da 0,1 metros, o sea 10 centímetros.`,
+`Y si te preguntan el largo total del resorte, ojo: es el largo natural más la deformación. 20 más 10: 30 centímetros. x es lo que se estira, no el largo.`,
+`Variante de la clase: ¿y si además una cuerda sostiene la masa con una tensión de 70 newton hacia arriba? Ahora hay dos fuerzas hacia arriba: k x más T igual a m g. Despejando, x es 100 menos 70, dividido por 1000: 0,03 metros, 3 centímetros. La cuerda ayuda a sostener, así que el resorte se estira menos.`],
+on(j,r,m){const s=pick(j,{0:0,1:60,5:18});animv(r,'s',s,1.3,v=>{setSpr(r,'sp13',280,190,280,390+v,8,18);setT(r,'bk13',0,v);const rp=r.querySelector('#rope13');if(rp)rp.setAttribute('y1',408+v-18)},m)}
+});
+
+/* ===================== CIRCULAR ===================== */
+CH('Movimiento circular','Clases 10 y 11','Capítulo dos: dinámica en movimiento circular. La pregunta clave: si algo gira, ¿qué fuerza lo obliga a girar?');
+
+S({title:'Rapidez constante… ¿y aceleración?',
+html:`${svg(`
+${cir(400,430,200,0)}${dot(400,430,0,5)}${tx(400,458,'centro',0,'sm')}
+<g data-b="1"><g style="opacity:.38">${[0,90,180,270].map(d=>{const a=d*Math.PI/180,x=400+200*Math.cos(a),y=430-200*Math.sin(a);return arr(x,y,x-Math.sin(a)*90,y-Math.cos(a)*90,'vel','')}).join('')}</g></g>
+<g id="b21"><circle r="18" class="obj"/></g>
+${darr('v21','vel','v',0)}
+${darr('a21','acel','a'+sb('c'),2)}`)}
+${Q(740,215,`a_c = ${fr('v^2','r')}`,3,'xl')}
+${Q(740,410,'a_c = ω^2 r',4,'l')}
+${Q(740,500,'v = ω r',4,'s dim')}
+${N(740,565,460,'ω: rapidez angular, en rad/s',4)}`,
+beats:[
+`Imagina una bolita que gira en un círculo con rapidez constante. Pregunta trampa: ¿tiene aceleración?`,
+`La respuesta es sí. La rapidez, el tamaño de la velocidad, no cambia. Pero la dirección de la velocidad cambia todo el tiempo. Mira la flecha celeste: siempre es tangente al círculo, y va girando. Las flechas tenues muestran cómo apunta en cuatro momentos distintos.`,
+`La aceleración mide cualquier cambio de la velocidad, también un cambio de dirección. Y en el movimiento circular, ese cambio siempre apunta hacia el centro del círculo. Por eso se llama aceleración centrípeta: centrípeta significa que busca el centro.`,
+`Su tamaño es: a c igual a v al cuadrado dividido por r. Donde v es la rapidez y r es el radio del círculo.`,
+`También se puede escribir con la rapidez angular omega, que se mide en radianes por segundo: a c igual a omega al cuadrado por r. Son la misma cosa, porque v es igual a omega por r. Usa la versión que te convenga según los datos que te den.`],
+loop(st,r){const a=st*.8,x=400+200*Math.cos(a),y=430-200*Math.sin(a);setT(r,'b21',x,y);setArr(r,'v21',x,y,x-Math.sin(a)*110,y-Math.cos(a)*110);setArr(r,'a21',x,y,x-Math.cos(a)*100,y+Math.sin(a)*100)}
+});
+
+S({title:'La fuerza centrípeta no es una fuerza nueva',
+html:`
+${Q(90,170,`F_c = m a_c = m ${fr('v^2','r')}`,0,'l')}
+${P(90,290,'✕ No se dibuja en el DCL','roce',1)}
+${N(90,340,560,'Es el <b>papel</b> que cumple alguna fuerza real.',1)}
+${Q(720,250,`Σ F_{→ centro} = m ${fr('v^2','r')}`,3,'l box')}
+${svg(`
+<g data-b="2">${cir(240,545,75,null,'ln2')}${dot(240,545,null,5)}<g id="r22a" style="transform-origin:240px 545px"><line x1="240" y1="545" x2="315" y2="545" style="stroke:var(--line);stroke-width:2.5"/>${arr(303,532,258,532,'ten','')}<circle cx="315" cy="545" r="13" class="obj"/></g>${tx(240,670,'Tensión',null,'sm')}</g>
+<g data-b="2" data-d=".25"><circle cx="640" cy="545" r="62" class="ln2"/><circle cx="640" cy="545" r="100" class="ln2"/>${dot(640,545,null,5)}<g id="r22b" style="transform-origin:640px 545px"><rect x="709" y="527" width="22" height="36" rx="4" class="obj"/>${arr(706,545,656,545,'roce','')}</g>${tx(640,670,'Roce estático',null,'sm')}</g>
+<g data-b="2" data-d=".5"><circle cx="1040" cy="545" r="30" class="obj"/><circle cx="1040" cy="545" r="95" class="ln2 dashl"/><g id="r22c" style="transform-origin:1040px 545px"><circle cx="1135" cy="545" r="12" class="obj"/>${arr(1120,545,1078,545,'peso','')}</g>${tx(1040,670,'Gravedad',null,'sm')}</g>`)}`,
+beats:[
+`Ahora juntamos esto con Newton. Si hay aceleración hacia el centro, tiene que haber una fuerza neta hacia el centro. A esa fuerza neta le llamamos fuerza centrípeta: F c igual a m por v al cuadrado sobre r.`,
+`Pero cuidado, porque aquí se equivoca mucha gente: la fuerza centrípeta no es una fuerza nueva. Nunca la dibujes en el diagrama de cuerpo libre como si fuera una fuerza más. Es el papel que cumple alguna fuerza real.`,
+`En una piedra atada a una cuerda, la fuerza centrípeta la pone la tensión. En un auto tomando una curva, la pone el roce estático entre las ruedas y el pavimento. Y en la Luna girando alrededor de la Tierra, la pone la gravedad.`,
+`Entonces la receta es: dibujas las fuerzas reales, como siempre. Y en el eje que apunta hacia el centro, escribes: suma de fuerzas hacia el centro igual a m por v al cuadrado sobre r.`],
+loop(st,r){const e=r.querySelector('#r22a');if(e)e.style.transform=`rotate(${-st*55}deg)`;const b=r.querySelector('#r22b');if(b)b.style.transform=`rotate(${-st*35}deg)`;const c=r.querySelector('#r22c');if(c)c.style.transform=`rotate(${-st*25}deg)`}
+});
+
+S({title:'Método para movimiento circular',
+html:`
+${P(90,178,'Paso a paso','acc',0)}
+${LI(90,240,1,'<b>Centro y radio.</b> El centro es el del círculo que recorre el cuerpo, no necesariamente donde está amarrada la cuerda.',1)}
+${LI(90,330,2,'<b>DCL con fuerzas reales:</b> peso, normal, tensión, roce, resorte. La centrípeta no se dibuja.',2)}
+${LI(90,420,3,'<b>Ejes:</b> uno radial apuntando al centro y otro perpendicular, normalmente vertical.',3)}
+${LI(90,510,4,'<b>Ecuaciones:</b> eje radial, <i>ΣF = m a<sub>c</sub></i>. Eje vertical sin movimiento, <i>ΣF = 0</i>.',4)}
+${LI(90,600,5,'<b>Despeja</b> lo que te piden.',5)}`,
+beats:[
+`Te dejo el método completo, que vamos a usar en todos los problemas de circular.`,
+`Uno: identifica el centro del círculo y el radio. Ojo: el centro es el del círculo que recorre el cuerpo, que no siempre es el punto donde está amarrada la cuerda. Lo vas a ver en el problema del tubo.`,
+`Dos: haz el diagrama de cuerpo libre con las fuerzas reales. Peso, normal, tensión, roce, resorte, lo que haya. La fuerza centrípeta no se dibuja.`,
+`Tres: elige un eje radial que apunte hacia el centro, y otro perpendicular a él, normalmente el vertical.`,
+`Cuatro: en el eje radial, la suma de fuerzas es igual a m por la aceleración centrípeta. En el otro eje, si el cuerpo no se mueve en esa dirección, la suma de fuerzas es cero.`,
+`Cinco: despeja lo que te piden. Ahora lo aplicamos a cinco problemas de las clases 10 y 11.`]
+});
+
+S({title:'Problema: mesa con orificio',
+html:`${svg(`
+<g data-b="0"><rect x="120" y="355" width="240" height="16" class="obj"/><rect x="380" y="355" width="260" height="16" class="obj"/><line x1="140" y1="371" x2="140" y2="470" class="ln"/><line x1="620" y1="371" x2="620" y2="470" class="ln"/></g>
+<g data-b="0"><ellipse cx="370" cy="335" rx="190" ry="34" class="ln2 dashl"/></g>
+<line id="s24" class="ln" style="stroke-width:2.5"/>
+<g data-b="0"><line x1="370" y1="335" x2="370" y2="560" class="ln" style="stroke-width:2.5"/></g>
+<g id="bk24">${blk(-30,-20,60,40,'m',0)}</g>
+${blk(330,560,80,60,'2m',0)}
+${dim(370,282,560,282,'R',0,465,262)}
+<g data-b="1">${dot(180,590)}${arr(180,590,180,505,'ten','T',null,[208,515])}${arr(180,590,180,675,'peso','2m g',null,[236,665])}${tx(180,705,'bloque 2m',null,'sm')}</g>
+<g data-b="2">${dot(500,590)}${arr(500,590,500,505,'normal','N',null,[528,515])}${arr(500,590,500,675,'peso','m g',null,[548,665])}${tx(500,705,'bloque m',null,'sm')}</g>
+<g data-b="3">${arr(500,590,415,590,'ten','T',null,[440,565])}${tx(385,620,'centro',null,'sm')}</g>`)}
+${Q(700,180,'{{bloque 2m:}} T = 2m g',1,'s')}
+${Q(700,250,'{{bloque m, vertical:}} N = m g',2,'s')}
+${Q(700,320,'{{bloque m, radial:}} T = m ω^2 R',3,'s')}
+${Q(700,390,'m ω^2 R = 2m g',4,'s')}
+${Q(700,470,`ω = ${rt(fr('2g','R'))} = ${rt(fr('2 · 10','0,5'))} ≈ 6,32 [rad/s]`,5,'s box')}`,
+beats:[
+`Problema de la clase 10. Un bloque de masa m gira sobre una mesa sin roce, a una distancia R del centro, con rapidez angular omega constante. Una cuerda pasa por un orificio en el centro de la mesa, y abajo cuelga un bloque de masa 2 m, que se queda quieto. ¿Cuánto vale omega?`,
+`Empezamos por el bloque que cuelga, el de masa 2 m. Sus fuerzas: la tensión T hacia arriba y su peso, 2 m g, hacia abajo. Como está quieto, la fuerza neta es cero: T igual a 2 m g.`,
+`Ahora el bloque que gira. Fuerzas verticales: el peso m g hacia abajo y la normal de la mesa hacia arriba. Se anulan, porque el bloque no sube ni baja.`,
+`Fuerza horizontal: solo la tensión, que apunta hacia el orificio. Y el orificio es justo el centro del círculo. Así que aquí la tensión es la que pone la fuerza centrípeta: T igual a m por omega al cuadrado por R.`,
+`La cuerda es una sola, así que la tensión es la misma en los dos extremos. Igualamos: m omega al cuadrado R igual a 2 m g. La m aparece a ambos lados, así que se cancela.`,
+`Queda omega al cuadrado igual a 2 g sobre R. Entonces omega es la raíz de 2 g sobre R. Con R igual a 0,5 metros: raíz de 2 por 10 dividido por 0,5, que es raíz de 40. Eso da unos 6,32 radianes por segundo.`],
+loop(st,r){const p=st*1.1,x=370+190*Math.cos(p),y=335+34*Math.sin(p);setT(r,'bk24',x,y);const s=r.querySelector('#s24');if(s){s.setAttribute('x1',x);s.setAttribute('y1',y);s.setAttribute('x2',370);s.setAttribute('y2',335)}}
+});
+
+S({title:'Problema: el tubo (actividad de modelación)',
+html:`${svg(`
+<g data-b="0"><ellipse cx="368" cy="401" rx="218" ry="34" class="ln2 dashl"/></g>
+<g data-b="0"><rect x="360" y="300" width="16" height="260" rx="3" class="obj"/></g>
+<g data-b="0"><line x1="368" y1="300" x2="586" y2="401" class="ln" style="stroke-width:2.5"/><line x1="368" y1="300" x2="368" y2="600" class="ln2 dashl"/></g>
+${ball(586,401,22,'m',0)}${blk(333,600,70,60,'M',0)}
+${arc(368,300,62,-24.9,0,'α',0,88)}
+${tx(455,382,'d',0,'lab')}
+<g data-b="1">${dot(180,610)}${arr(180,610,180,535,'ten','T',null,[208,545])}${arr(180,610,180,690,'peso','M g',null,[230,682])}</g>
+<g data-b="2">${arr(586,401,586,492,'peso','m g',null,[634,484])}${arr(586,401,486,355,'ten','T',null,[492,326])}</g>
+<g data-b="3">${arr(600,401,600,350,'ten','',null,null,'opacity:.7')}${tx(700,350,'T sen α',null,'lab')}${arr(586,416,490,416,'ten','',null,null,'opacity:.7')}${tx(538,446,'T cos α',null,'lab')}${dot(368,401,null,5)}${tx(320,401,'centro',null,'sm')}</g>`)}
+${Q(760,180,'T = M g',1,'s')}
+${Q(760,245,'T sen α = m g',4,'s')}
+${Q(760,305,'T cos α = m ω^2 r',4,'s')}
+${Q(760,365,'r = d cos α',4,'s')}
+${Q(760,440,`T = m ω^2 d  ⇒  ω = ${rt(fr('M g','m d'))}`,5,'s box')}
+${Q(760,555,`sen α = ${fr('m','M')}  ⇒  M > m`,6,'s box')}`,
+beats:[
+`La actividad de modelación de la clase 10 es parecida, pero sin mesa. Una masa m gira en el aire, atada a una cuerda de largo d que sale por la punta de un tubo. Por dentro del tubo la cuerda baja y sostiene un peso M, que se queda quieto. La cuerda forma un ángulo alfa con la horizontal.`,
+`Igual que antes, el peso M está quieto, así que la tensión vale T igual a M g. Esa tensión es la misma en toda la cuerda.`,
+`Ahora la masa m. Sobre ella actúan solo dos fuerzas: su peso, m g, hacia abajo, y la tensión T, a lo largo de la cuerda, apuntando hacia la punta del tubo, en diagonal hacia arriba.`,
+`Descomponemos la tensión. Componente vertical: T por seno de alfa, hacia arriba. Componente horizontal: T por coseno de alfa, hacia el centro. Y fíjate dónde está el centro del círculo: en el eje del tubo, a la altura de la masa. No en la punta del tubo.`,
+`Eje vertical, sin movimiento: T seno alfa igual a m g. Eje radial: T coseno alfa igual a m omega al cuadrado por r. Y el radio no es d: es la proyección horizontal de la cuerda, r igual a d coseno alfa.`,
+`En la ecuación radial, coseno de alfa aparece a ambos lados, así que se cancela: T igual a m omega al cuadrado d. Reemplazando T igual a M g y despejando, omega es la raíz de M g sobre m d.`,
+`Y la ecuación vertical nos dice que seno de alfa es m sobre M. Como un seno nunca puede ser mayor que 1, se necesita que M sea mayor que m. Esa es la condición entre las masas que pedía la actividad.`]
+});
+
+S({title:'Problema: rueda vertical',
+html:`${svg(`
+${cir(330,430,190,0)}
+<g id="sp26" style="transform-origin:330px 430px" data-b="0">${[0,45,90,135].map(d=>{const a=d*Math.PI/180;return `<line x1="${330-190*Math.cos(a)}" y1="${430-190*Math.sin(a)}" x2="${330+190*Math.cos(a)}" y2="${430+190*Math.sin(a)}" class="ln2"/>`}).join('')}</g>
+<g data-b="0"><line x1="330" y1="430" x2="240" y2="690" class="ln"/><line x1="330" y1="430" x2="420" y2="690" class="ln"/>${dot(330,430,null,6)}</g>
+${ball(330,240,15,'',0)}${tx(300,212,'P',0,'lab')}
+${ball(520,430,15,'',0)}${tx(552,462,'S',0,'lab')}
+<g data-b="1">${arr(330,240,330,155,'normal','N',null,[362,165])}${arr(330,240,330,325,'peso','m g',null,[374,320])}${arr(285,250,285,315,'acel','a'+sb('c'),null,[250,290])}</g>
+<g data-b="3">${arr(520,430,520,520,'peso','m g',null,[566,515])}${arr(520,430,520,342,'ten','F'+sb('y'),null,[556,352])}${arr(520,430,432,430,'ten','F'+sb('x'),null,[458,405])}</g>
+<g data-b="4">${arr(520,430,432,342,'ten','F',{hl:'4'},[418,326])}</g>`)}
+${Q(700,180,'{{en P (hacia el centro = abajo):}}',2,'s')}
+${Q(700,228,'m g − N = m ω^2 R',2,'s')}
+${Q(700,292,'N = m (g − ω^2 R)',2,'s box')}
+${Q(700,385,'{{en S:}} F_y = m g,  F_x = m ω^2 R',3,'s')}
+${Q(700,460,`F = m ${rt('g^2 + ω^4 R^2')}`,4,'s box')}
+${N(700,550,500,'La fuerza del asiento <b>cambia</b> en tamaño y en dirección.',4)}`,
+beats:[
+`Clase 11, problema 1. Una persona de masa m está sentada en una rueda vertical de radio R, que gira con rapidez angular omega constante. Queremos la fuerza que el asiento hace sobre la persona en el punto más alto, P, y en el punto lateral, S.`,
+`En P, arriba, el centro de la rueda está hacia abajo. Fuerzas sobre la persona: el peso, m g, hacia abajo, y el asiento que la empuja hacia arriba con una fuerza N. La aceleración centrípeta apunta hacia abajo, hacia el centro.`,
+`Eje radial, positivo hacia el centro, o sea hacia abajo: m g menos N igual a m omega al cuadrado R. Despejando: N igual a m por g menos omega al cuadrado R. Fíjate que arriba el asiento empuja menos que tu peso. Por eso en la parte alta de una montaña rusa te sientes más liviano.`,
+`En S, al costado, el centro está en horizontal. Ahora el asiento tiene que hacer dos trabajos a la vez: sostener el peso, con una componente vertical igual a m g, y poner la fuerza centrípeta, con una componente horizontal igual a m omega al cuadrado R.`,
+`La fuerza total del asiento es la suma vectorial de esas dos componentes perpendiculares. Por Pitágoras: F igual a m por la raíz de g al cuadrado más omega a la cuarta por R al cuadrado. Y respondiendo la pregunta de la clase: no, la fuerza del asiento no es la misma en toda la trayectoria. Cambia en tamaño y en dirección.`],
+loop(st,r){const e=r.querySelector('#sp26');if(e)e.style.transform=`rotate(${-st*20}deg)`}
+});
+
+S({title:'Problema: curva sin peralte',
+html:`${svg(`
+<g data-b="0"><circle cx="360" cy="470" r="165" class="ln2"/><circle cx="360" cy="470" r="235" class="ln2"/><circle cx="360" cy="470" r="200" class="ln2 dashl"/>${dot(360,470,null,5)}${tx(360,500,'centro',null,'sm')}</g>
+<g id="r27" style="transform-origin:360px 470px" data-b="0"><rect x="335" y="257" width="50" height="26" rx="6" class="obj"/>
+<g data-b="1">${arr(360,285,360,370,'roce','f'+sb('s'),null,[392,345])}</g>${arr(335,270,255,270,'vel','v',null,[240,248])}</g>
+<g data-b="1">${tx(840,190,'vista lateral',null,'sm')}${dot(840,280)}${arr(840,280,840,205,'normal','N',null,[870,215])}${arr(840,280,840,355,'peso','m g',null,[886,350])}${arr(840,280,750,280,'roce','f'+sb('s'),null,[765,255])}${tx(720,280,'centro ←',null,'sm','end')}</g>`)}
+${Q(950,265,'N = m g',1,'s')}
+${Q(700,400,`f_s = m ${fr('v^2','R')}`,2,'s')}
+${Q(700,485,'f_s ≤ μ_s N = μ_s m g',2,'s')}
+${Q(700,545,`μ_s m g = m ${fr('v_{máx}^2','R')}`,3,'s')}
+${Q(1000,545,`v_{máx} = ${rt('μ_s g R')}`,3,'s box')}`,
+beats:[
+`Problema propuesto de la clase 11. Un auto toma una curva plana, sin peralte, de radio R. El coeficiente de roce estático entre los neumáticos y el camino es mu s. ¿Cuál es la rapidez máxima con que puede tomar la curva sin derrapar?`,
+`Fuerzas: el peso hacia abajo y la normal hacia arriba se anulan, así que N igual a m g. ¿Y quién empuja al auto hacia el centro de la curva? El roce estático entre las ruedas y el pavimento. Es la única fuerza horizontal.`,
+`Eje radial: f s igual a m v al cuadrado sobre R. Mientras más rápido vas, más roce necesitas. Pero el roce estático tiene un tope: como máximo vale mu s por N, o sea mu s m g.`,
+`La rapidez máxima es justo cuando el roce llega a su tope: mu s m g igual a m v máx al cuadrado sobre R. La masa se cancela, y queda v máx igual a la raíz de mu s g R. Dato interesante: no depende de la masa del auto.`],
+loop(st,r){const e=r.querySelector('#r27');if(e)e.style.transform=`rotate(${Math.sin(st*.6)*28}deg)`}
+});
+
+S({title:'Problema: ¿cuándo se corta la cuerda?',
+html:`${svg(`
+<g data-b="0"><circle cx="380" cy="440" r="235" class="ln2"/><circle cx="380" cy="440" r="200" class="ln2 dashl"/>${dot(380,440,null,7)}</g>
+<g id="r28" style="transform-origin:380px 440px" data-b="0"><line x1="380" y1="440" x2="580" y2="440" class="ln" style="stroke-width:2.5"/><circle cx="580" cy="440" r="20" class="obj"/>
+<g data-b="2">${arr(560,424,468,424,'ten','T',null,[515,398])}</g></g>
+${tx(380,700,'r = 0,8 m  ·  m = 3 kg',0,'sm')}`)}
+${Q(700,180,'T_{máx} = 25 · 10 = 250 [N]',1,'s')}
+${Q(700,255,`T = m ${fr('v^2','r')} ≤ 250`,2,'s')}
+${Q(700,350,`v^2 ≤ ${fr('250 · 0,8','3')} = 66,7`,3,'s')}
+${Q(700,450,'0 ≤ v ≤ 8,16 [m/s]',3,'s box')}`,
+beats:[
+`Último problema de circular, el propuesto de la clase 10. Una cuerda aguanta como máximo el peso de 25 kilos colgando en reposo. Con ella, un objeto de 3 kilos gira sobre una mesa horizontal sin roce, en un círculo de 0,8 metros de radio. ¿Qué rapidez puede tener sin que la cuerda se corte?`,
+`Primero, la tensión máxima. Aguantar 25 kilos colgando quietos significa que la tensión máxima es igual a ese peso: 25 por 10, que da 250 newton.`,
+`Sobre la mesa, la única fuerza horizontal es la tensión, y apunta al centro. Así que T igual a m v al cuadrado sobre r. Para que no se corte, esa tensión tiene que ser menor o igual a 250.`,
+`Despejamos: v al cuadrado menor o igual a 250 por 0,8 dividido por 3. Eso es 66,7. Sacando raíz: v menor o igual a 8,16 metros por segundo. Respuesta: cualquier rapidez entre 0 y 8,16 metros por segundo.`],
+loop(st,r){const e=r.querySelector('#r28');if(e)e.style.transform=`rotate(${-st*60}deg)`}
+});
+/* ===================== TRABAJO ===================== */
+CH('Trabajo','Clase 12','Capítulo tres. Empezamos la parte de energía con el primer eslabón de la cadena: el trabajo.');
+
+S({title:'¿Qué es el trabajo?',
+html:`${svg(`
+${gnd(90,700,430,0)}
+<g id="bk31">${blk(415,350,110,80,'m',0)}</g>
+${arr(250,475,520,475,'line','d',0,[385,500])}
+<g data-b="1">${arr(470,390,593,304,'ten','F',null,[610,290])}${arc(470,390,60,0,35,'α',null,86)}<line x1="470" y1="390" x2="600" y2="390" class="ln2 dashl"/></g>
+<g data-b="2">${arr(470,390,593,390,'ten','',null,null,'opacity:.75')}${tx(560,365,'',null)}${tx(600,418,'F cos α',null,'lab','start')}<line x1="593" y1="390" x2="593" y2="304" class="ln2 dashl"/>${tx(610,345,'F sen α',null,'lab','start')}</g>`)}
+${Q(760,190,'W = F · d · cos α',1,'l box')}
+${N(760,300,460,'Solo trabaja la parte de la fuerza que apunta <b>a lo largo del movimiento</b>: <i>F</i> cos <i>α</i>.',2)}
+${Q(760,450,'1 [J] = 1 [N] · 1 [m]',3,'l')}
+${N(760,530,460,'Un joule: una fuerza de 1 N que empuja algo 1 m en su misma dirección.',3)}`,
+beats:[
+`Entramos a la segunda mitad: energía. Y el primer eslabón es el trabajo. La idea: el trabajo mide cuánta energía le entrega o le quita una fuerza a un cuerpo mientras ese cuerpo se mueve.`,
+`Para una fuerza constante, el trabajo es W igual a F por d por coseno de alfa. F es el tamaño de la fuerza. d es la distancia que se mueve el cuerpo. Y alfa es el ángulo entre la fuerza y el desplazamiento.`,
+`¿Por qué aparece el coseno? Porque solo la parte de la fuerza que apunta en la dirección del movimiento hace trabajo. Esa parte es F coseno alfa. La parte perpendicular, F seno alfa, no ayuda a avanzar: solo levanta un poco el bloque o lo aprieta contra el suelo.`,
+`La unidad del trabajo es el joule, que es un newton por un metro. Un joule es el trabajo de una fuerza de un newton que empuja algo un metro en su misma dirección.`],
+on(j,r,m){if(m&&j===0){const e=r.querySelector('#bk31');e.style.transition='none';e.style.transform='translate(-300px,0)';requestAnimationFrame(()=>requestAnimationFrame(()=>{e.style.transition='transform 2.6s cubic-bezier(.4,0,.2,1)';e.style.transform='translate(0,0)'}))}}
+});
+
+S({title:'El signo del trabajo',
+html:(()=>{const pan=(c,ang,b,l1,l2,l3)=>{const a=ang*Math.PI/180,x2=c+125*Math.cos(a),y2=340-125*Math.sin(a);return `<div${ab(b)}>${svg(`${gnd(c-150,c+150,380)}${blk(c-40,320,80,60,'')}${arr(c-60,410,c+60,410,'line','d',null,[c+80,410])}${arr(c,350,x2,y2,'ten','F',null,[x2+(ang>150?-18:18),y2-16])}`)}${Q(c,438,l1,null,'s c')}${Q(c,490,l2,null,'s c')}${Q(c,550,l3,null,'l c acc')}</div>`};
+return pan(240,30,0,'0° ≤ α < 90°','cos α > 0','W > 0')+pan(640,90,1,'α = 90°','cos α = 0','W = 0')+pan(1040,180,2,'90° < α ≤ 180°','cos α < 0','W < 0')+P(90,642,'Normal: W = 0','normal',3,'nc')+P(470,642,'Roce: W = −f d','roce',3,'nc')+P(850,642,'Peso (horizontal): W = 0','peso',3,'nc')})(),
+beats:[
+`El signo del trabajo te dice todo. Caso uno: la fuerza apunta a favor del movimiento, con alfa entre 0 y 90 grados. El coseno es positivo, así que el trabajo es positivo. La fuerza le da energía al cuerpo.`,
+`Caso dos: la fuerza es perpendicular al movimiento, alfa igual a 90 grados. Coseno de 90 es cero, así que el trabajo es cero. La fuerza ni ayuda ni frena.`,
+`Caso tres: la fuerza va en contra del movimiento, con alfa mayor que 90, hasta 180 grados. El coseno es negativo, el trabajo es negativo. La fuerza le quita energía al cuerpo.`,
+`Tres consecuencias que vas a usar en todos los problemas. La normal casi siempre es perpendicular al movimiento: su trabajo es cero. El roce siempre va en contra del movimiento: su trabajo es menos f por d. Y el peso, si el movimiento es horizontal, no hace trabajo.`]
+});
+
+S({title:'Trabajo total',
+html:`${svg(`
+${blk(270,370,120,90,'',0)}${dot(330,415,0)}
+${arr(330,415,450,320,'ten','F'+sb('1'),0)}${arr(330,415,215,470,'roce','F'+sb('2'),0)}${arr(330,415,330,300,'normal','F'+sb('3'),0)}${arr(330,415,330,540,'peso','F'+sb('4'),0)}
+${arr(260,600,460,600,'line','d',0,[480,600])}
+<g data-b="1">${arr(330,415,470,415,'acc','F'+sb('neta'),null,[520,440],'stroke-width:6')}</g>`)}
+${Q(640,210,'W_{total} = W_1 + W_2 + W_3 + W_4',0,'s')}
+${Q(640,280,'W_{total} = Σ W_j',0,'l')}
+${N(640,370,560,'Con signo: los positivos suman, los negativos restan.',0)}
+${Q(640,470,'W_{total} = F_{neta} · d',1,'l box')}
+${N(640,570,560,'Da exactamente lo mismo. Usa la forma más cómoda.',1)}`,
+beats:[
+`Si sobre el cuerpo actúan varias fuerzas, el trabajo total es la suma de los trabajos que hace cada una. Con sus signos: los positivos suman y los negativos restan.`,
+`Hay una forma equivalente: primero sumas todas las fuerzas como vectores, obtienes la fuerza neta, y calculas el trabajo de esa fuerza neta. Da exactamente lo mismo. Usa la forma que te resulte más cómoda en cada problema.`]
+});
+
+S({title:'Ejemplo 1: caja tirada con roce',
+html:`${svg(`
+${gnd(90,640,430,0)}${blk(230,340,140,90,'21,16 kg',0)}
+${arr(300,385,370,264,'ten','T',{b:1,hl:'2'},[392,252])}${arc(300,385,55,0,60,'60°',1,85)}<g data-b="1"><line x1="300" y1="385" x2="420" y2="385" class="ln2 dashl"/></g>
+${arr(300,385,300,300,'normal','N',{b:1,hl:'3,4'},[272,312])}${arr(300,385,300,495,'peso','P',{b:1,hl:'3'},[272,490])}
+${arr(230,412,150,412,'roce','f',{b:1,hl:'5'},[150,385])}
+${arr(240,470,460,470,'line','d = 4 m',0,[350,498])}`)}
+${Q(680,175,'T = 100 [N],   μ = 0,40,   d = 4 [m]',0,'xs dim')}
+${Q(680,228,'W_T = 100 · 4 · cos 60° = 200 [J]',2,'s')}
+${Q(680,290,'W_P = 0,    W_N = 0',3,'s')}
+${Q(680,352,'N + T sen 60° = m g',4,'s')}
+${Q(680,414,'N = 211,6 − 86,6 = 125 [N]',5,'s')}
+${Q(680,476,'f = μ N = 50 [N]  →  W_f = −200 [J]',5,'s')}
+${Q(680,560,'W_{total} = 200 + 0 + 0 − 200 = 0',6,'s box')}`,
+beats:[
+`Ejemplo 1 de la clase 12. Una caja de 21,16 kilos avanza 4 metros por el suelo, con coeficiente de roce 0,40. Una cuerda la tira con 100 newton, inclinada 60 grados sobre la horizontal. Calcula el trabajo de cada fuerza y el trabajo total.`,
+`Diagrama de cuerpo libre: la tensión T en diagonal, el peso P hacia abajo, la normal N hacia arriba y el roce f hacia atrás, en contra del movimiento.`,
+`Tensión: forma 60 grados con el desplazamiento. W T igual a 100 por 4 por coseno de 60. El coseno de 60 es 0,5. Resultado: 200 joules.`,
+`Peso y normal: son verticales, y la caja se mueve en horizontal. Forman 90 grados con el movimiento, así que los dos hacen trabajo cero.`,
+`Roce: para calcularlo primero necesito la normal. En vertical la caja no se mueve, así que la suma vertical es cero: N más T seno de 60 igual a m g. Ojo con esto: la cuerda tira un poco hacia arriba, y por eso la normal es menor que el peso.`,
+`N es igual a 21,16 por 10, menos 100 por 0,866. Eso es 211,6 menos 86,6, igual a 125 newton. El roce es mu por N: 0,40 por 125, igual a 50 newton. Y su trabajo: menos 50 por 4, igual a menos 200 joules.`,
+`Trabajo total: 200 más 0 más 0 menos 200. Da cero. La tensión le entrega 200 joules y el roce le quita exactamente 200. En el próximo capítulo vas a ver qué significa eso: la caja avanza a velocidad constante.`]
+});
+
+S({title:'Ejemplos 2 y 3',
+html:`
+${Q(90,175,'{{Ejemplo 2: misma caja, sin roce}}',0,'s acc')}
+${Q(90,228,'W_T = 200 [J],   W_P = W_N = 0',0,'s')}
+${Q(90,290,'W_{total} = 200 [J] > 0  →  {{acelera}}',1,'s box')}
+${svg(`
+<g data-b="2"><polygon points="120,660 560,660 560,400" class="obj" style="fill:#0e0e14"/></g>
+${arc(120,660,70,0,30.6,'θ',2,96)}
+<g data-b="2"><rect x="-35" y="-25" width="70" height="50" rx="4" class="obj" transform="translate(305,485) rotate(-30.6)"/></g>
+${arr(305,485,400,429,'ten','F',{b:3,hl:'3'},[410,410])}${arr(305,485,259,408,'normal','N',{b:3},[240,395])}
+${arr(305,485,305,580,'peso','P',{b:4,hl:'4'},[335,575])}
+${dim(590,660,590,400,'h',2,615,530)}`)}
+${Q(700,175,'{{Ejemplo 3: plano sin roce, v constante}}',2,'s acc')}
+${Q(700,228,`d = ${fr('h','sen θ')}`,3,'s')}
+${Q(700,312,`W_F = ${fr('F h','sen θ')},   W_N = 0`,3,'s')}
+${Q(700,402,'W_P = − m g h',4,'s')}
+${Q(700,470,`W_{total} = 0  →  ${fr('F h','sen θ')} − m g h = 0`,5,'s')}
+${Q(700,570,'F = m g sen θ',5,'s box')}`,
+beats:[
+`Ejemplo 2: la misma caja y la misma cuerda, pero ahora sin roce. La tensión sigue haciendo 200 joules, el peso y la normal siguen haciendo cero. Pero ya no hay roce que reste.`,
+`Trabajo total: 200 joules, positivo. La fuerza neta es T coseno 60, o sea 50 newton hacia adelante. Ahora la caja acelera: termina más rápido de lo que empezó.`,
+`Ejemplo 3: una caja sube por un plano inclinado sin roce, empujada por una fuerza F paralela al plano. Sube a velocidad constante hasta alcanzar una altura h. Queremos el trabajo de cada fuerza y el valor de F.`,
+`A lo largo del plano, la caja recorre una distancia d igual a h dividido por seno de theta. El trabajo de F es F por h sobre seno theta, positivo porque va a favor del movimiento. La normal hace cero, porque es perpendicular al plano.`,
+`Trabajo del peso: el peso apunta hacia abajo y la caja sube, así que es negativo, y vale menos m g h. Fíjate: solo importa cuánto subió, h. No importa cuán largo era el plano. Esto va a ser clave en el capítulo cinco.`,
+`Velocidad constante significa aceleración cero, fuerza neta cero, y por lo tanto trabajo total cero. Entonces F h sobre seno theta menos m g h igual a cero. Despejamos: F igual a m g seno theta. Justo la componente del peso a lo largo del plano.`]
+});
+
+/* ===================== TEOREMA ===================== */
+CH('Energía cinética','Clase 12','Capítulo cuatro: la energía cinética y el teorema que conecta el trabajo con la energía. Este teorema es la base de todo lo que viene.');
+
+S({title:'Energía cinética',
+html:`
+${Q(90,190,`K = ${fr('1','2')} m v^2`,0,'xl')}
+${Q(90,345,'v = 0  →  K = 0',1,'s')}
+${Q(90,410,'K ≥ 0 {{siempre (v está al cuadrado)}}',1,'s')}
+${Q(90,475,'v × 2  →  K × 4',1,'s box')}
+${N(90,570,560,'50 km/h → 100 km/h: no es el doble de energía, es el <b>cuádruple</b>.',2)}
+${svg(`
+<g data-b="1">${blk(720,230,90,60,'m')}${arr(820,260,900,260,'vel','v',null,[925,260])}<rect x="1060" y="240" width="50" height="50" style="fill:var(--K)"/>${tx(1085,315,'K',null,'lab')}</g>
+<g data-b="1" data-d=".3">${blk(720,420,90,60,'m')}${arr(820,450,980,450,'vel','2v',null,[1010,450])}<rect x="1060" y="300" width="50" height="200" style="fill:var(--K)" transform="translate(110,0)"/>${tx(1195,525,'4K',null,'lab')}</g>`)}`,
+beats:[
+`Segundo eslabón: la energía cinética. Es la energía que tiene un cuerpo por estar moviéndose. Se escribe K igual a un medio de m por v al cuadrado.`,
+`Tres cosas importantes. Uno: si el cuerpo está quieto, K vale cero. Dos: K nunca es negativa, porque v está al cuadrado. Tres: K crece con el cuadrado de la rapidez. Si vas al doble de rápido, tienes cuatro veces más energía cinética.`,
+`Por eso un choque a 100 kilómetros por hora es mucho peor que uno a 50: no es el doble de energía, es el cuádruple.`]
+});
+
+S({title:'De dónde sale el teorema',
+html:`
+${P(90,190,'1','acc',1)}${Q(170,180,'W_{total} = F_{neta} · d = m a d',1,'s')}
+${P(90,262,'2','acc',2)}${Q(170,252,`v^2 = v_0^2 + 2 a d   ⇒   a d = ${fr('v^2 − v_0^2','2')}`,2,'s')}
+${P(90,372,'3','acc',3)}${Q(170,360,`W_{total} = m ${fr('v^2 − v_0^2','2')} = ${fr('1','2')} m v^2 − ${fr('1','2')} m v_0^2`,3,'s')}
+${Q(170,480,'W_{total} = K_f − K_i = ΔK',4,'l box')}
+${Q(170,600,'Δ = {{final − inicial}}',5,'s acc')}
+${N(760,180,450,'Segunda ley de Newton.',1)}${N(760,262,450,'Cinemática con aceleración constante.',2)}${N(760,600,450,'Nunca al revés.',5)}`,
+beats:[
+`Ahora conectamos el trabajo con la energía cinética. No es magia: lo vamos a deducir en tres pasos, con cosas que ya sabes.`,
+`Paso uno. Por la segunda ley de Newton, la fuerza neta es m por a. Entonces el trabajo total, que es la fuerza neta por la distancia, vale m por a por d.`,
+`Paso dos. De cinemática con aceleración constante sabes que v al cuadrado es igual a v cero al cuadrado más 2 a d. Despejando a por d: a d es igual a v al cuadrado menos v cero al cuadrado, todo dividido por 2.`,
+`Paso tres. Reemplazo eso en el paso uno: el trabajo total es m por, v al cuadrado menos v cero al cuadrado, sobre 2. Repartiendo: un medio m v al cuadrado, menos un medio m v cero al cuadrado.`,
+`Y eso es K final menos K inicial. Llegamos al teorema del trabajo y la energía cinética: el trabajo total sobre un cuerpo es igual a su cambio de energía cinética. W total igual a delta K.`,
+`Delta, el triangulito, siempre significa final menos inicial. Nunca al revés. Esto es clave para no equivocarse con los signos.`]
+});
+
+S({title:'Cómo se lee el teorema',
+html:`
+${Q(90,190,'W_{total} > 0  →  K {{aumenta: acelera}}',0,'l')}
+${Q(90,300,'W_{total} < 0  →  K {{disminuye: frena}}',1,'l')}
+${Q(90,410,'W_{total} = 0  →  K {{constante}}',2,'l')}
+${svg(`<g data-b="0">${arr(950,220,1000,220,'vel','')}${arr(1030,220,1140,220,'vel','')}</g><g data-b="1">${arr(950,330,1080,330,'vel','')}${arr(1110,330,1150,330,'vel','')}</g><g data-b="2">${arr(950,440,1030,440,'vel','')}${arr(1060,440,1140,440,'vel','')}</g>`)}
+${P(90,560,'Ej. 1: W = 0 → v constante','line',2,'nc')}${P(500,560,'Ej. 2: W = 200 J → acelera','line',2,'nc')}${P(900,560,'Ej. 3: W = 0 → v constante','line',2,'nc')}`,
+beats:[
+`Cómo se lee en la práctica. Si el trabajo total es positivo, K aumenta: el cuerpo acelera.`,
+`Si el trabajo total es negativo, K disminuye: el cuerpo frena.`,
+`Y si el trabajo total es cero, K no cambia: la rapidez es constante. Ahora mira los ejemplos: en el 1 el trabajo total era cero, y la caja iba a velocidad constante. En el 2 era 200 joules, y la caja aceleraba. En el 3 era cero, y la caja subía a velocidad constante. Todo cuadra.`]
+});
+
+S({title:'Problema: bloque en una pista con roce',
+html:`${svg(`
+<g data-b="0"><line x1="130" y1="250" x2="300" y2="420" class="ln"/><path d="M300 420 Q360 560 520 560" class="ln" style="stroke:var(--roce)"/><line x1="520" y1="560" x2="650" y2="560" class="ln"/></g>
+${tx(470,645,'tramo curvo con roce',0,'sm')}${tx(150,330,'sin roce',0,'sm','end')}
+${ball(130,235,14,'',0)}${tx(105,215,'A',0,'lab')}${tx(520,592,'B',0,'lab')}
+${dim(80,250,80,560,'h = 1 m',0,80,400)}
+<g data-b="1">${arr(215,335,272,278,'normal','N',null,[290,265])}${arr(215,335,215,415,'peso','P',null,[240,420])}</g>
+<g data-b="1" data-d=".3">${arr(385,525,428,458,'normal','N',{hl:'6'},[446,445])}${arr(385,525,385,605,'peso','P',null,[412,612])}${arr(385,525,326,487,'roce','f',{hl:'6'},[312,470])}</g>`)}
+${Q(700,180,`ΔK = ${fr('1','2')}(0,5)(3)^2 − 0 = 2,25 [J]`,2,'s')}
+${Q(700,265,'W_N = 0',3,'s')}
+${Q(700,325,'W_P = m g h = 0,5 · 10 · 1 = 5 [J]',4,'s')}
+${Q(700,390,'2,25 = 5 + 0 + W_f',5,'s')}
+${Q(700,452,'W_f = −2,75 [J]',5,'s box')}
+${N(700,540,520,'En la curva la normal cambia → el roce <i>μN</i> <b>no es constante</b>. Por eso usamos el teorema y no <i>F d</i> cos <i>α</i>.',6)}`,
+beats:[
+`Problema de la clase 12. Un bloque de 0,5 kilos parte del reposo a 1 metro de altura. Baja primero por un tramo inclinado sin roce, y luego por un tramo curvo con roce. Llega abajo, al punto B, con 3 metros por segundo. ¿Cuánto trabajo hizo cada fuerza?`,
+`Diagramas de cuerpo libre. En el tramo inclinado: peso y normal, nada más. En el tramo curvo: peso, normal, y el roce, que apunta en contra del movimiento, tangente a la curva.`,
+`Delta K: parte del reposo, así que K inicial es cero. K final es un medio por 0,5 por 3 al cuadrado, igual a 2,25 joules. O sea, el trabajo total fue 2,25 joules.`,
+`Trabajo de la normal: la normal siempre es perpendicular a la superficie, y el bloque se mueve a lo largo de la superficie. Así que su trabajo es cero en los dos tramos, aunque la superficie sea curva.`,
+`Trabajo del peso: el bloque bajó 1 metro, así que es m g h: 0,5 por 10 por 1, igual a 5 joules. Positivo, porque el peso apunta hacia abajo y el bloque bajó.`,
+`Trabajo del roce: es lo que falta. W total igual a W peso más W normal más W roce. 2,25 igual a 5 más 0 más W roce. Entonces W roce es menos 2,75 joules. Negativo, como siempre en el roce.`,
+`Y la pregunta de la clase: ¿es constante el roce en el tramo curvo? No. En una curva, la normal cambia de punto en punto, igual que en el movimiento circular. Si cambia la normal, cambia mu por N. Por eso aquí no podías usar F d coseno alfa: el teorema de trabajo y energía te salva justamente cuando las fuerzas no son constantes.`]
+});
+
+/* ===================== POTENCIALES ===================== */
+CH('Energías potenciales','Clase 13','Capítulo cinco: fuerzas conservativas y energías potenciales. Vamos a descubrir por qué existen U g y U e, en vez de solo memorizarlas.');
+
+S({title:'Trabajo del peso: subir y bajar',
+html:`${svg(`
+<g data-b="0">${arr(180,600,180,200,'line','y',null,[180,182])}<line x1="160" y1="240" x2="320" y2="240" class="ln2 dashl"/><line x1="160" y1="520" x2="320" y2="520" class="ln2 dashl"/>${tx(150,240,'y'+sb('i'),null,'lab','end')}${tx(150,520,'y'+sb('f'),null,'lab','end')}${arr(290,250,290,510,'line','d',null,[315,380])}</g>
+<g id="f51"><g data-b="0"><circle cx="0" cy="0" r="16" class="obj"/>${arr(0,0,0,70,'peso','P',null,[24,62])}</g></g>
+<g data-b="2">${arr(780,600,780,200,'line','y',null,[780,182])}<line x1="760" y1="240" x2="920" y2="240" class="ln2 dashl"/><line x1="760" y1="520" x2="920" y2="520" class="ln2 dashl"/>${tx(750,240,'y'+sb('f'),null,'lab','end')}${tx(750,520,'y'+sb('i'),null,'lab','end')}${arr(890,510,890,250,'line','d',null,[915,380])}</g>
+<g id="u51"><g data-b="2"><circle cx="0" cy="0" r="16" class="obj"/>${arr(0,0,0,70,'peso','P',null,[24,62])}</g></g>`)}
+${Q(90,575,'W_P = m g (y_i − y_f) cos 0°',1,'xs')}
+${Q(90,630,'W_P = m g y_i − m g y_f',1,'s box')}
+${Q(660,575,'W_P = m g (y_f − y_i) cos 180°',3,'xs')}
+${Q(660,630,'W_P = m g y_i − m g y_f',3,'s box')}`,
+beats:[
+`Tercer eslabón: las energías potenciales. Empezamos calculando el trabajo del peso en tres situaciones distintas. Situación uno: un objeto cae desde una altura y inicial hasta una altura y final.`,
+`El peso apunta hacia abajo y el desplazamiento también: ángulo cero, coseno uno. La distancia recorrida es y inicial menos y final. Entonces el trabajo del peso es m g por y i menos y f. Repartiendo: m g y i menos m g y f.`,
+`Situación dos: el objeto sube, por ejemplo porque lo lanzaste hacia arriba. Ahora el peso apunta hacia abajo y el desplazamiento hacia arriba: ángulo 180 grados, coseno menos uno. Y la distancia recorrida es y f menos y i.`,
+`El trabajo es m g por y f menos y i, por menos uno. Metiendo el signo menos al paréntesis: m g y i menos m g y f. ¡Exactamente la misma expresión que cuando caía!`],
+loop(st,r,j){const p=(st*.45)%1;setT(r,'f51',230,240+280*p*p);const q=(st*.45)%1;setT(r,'u51',830,520-280*(1-(1-q)*(1-q)))}
+});
+
+S({title:'Trabajo del peso: plano inclinado',
+html:`${svg(`
+<g data-b="0"><polygon points="120,600 600,600 600,320" class="obj" style="fill:#0e0e14"/></g>
+${arc(120,600,70,0,30.3,'α',0,98)}
+<g data-b="0"><line x1="210" y1="536" x2="660" y2="536" class="ln2 dashl"/><line x1="470" y1="390" x2="660" y2="390" class="ln2 dashl"/>${tx(672,536,'y'+sb('i'),null,'lab','start')}${tx(672,390,'y'+sb('f'),null,'lab','start')}</g>
+<g id="bk52"><rect x="-26" y="-36" width="52" height="36" rx="4" class="obj" transform="rotate(-30.3)"/></g>
+${arr(222,505,472,359,'line','d',1,[322,412])}
+<g data-b="1">${arr(436,390,436,475,'peso','P',null,[462,482])}${arc(436,390,34,-90,30.3,'θ',null,56)}</g>`)}
+${Q(740,180,`d = ${fr('y_f − y_i','sen α')}`,1,'s')}
+${Q(740,265,'cos θ = − sen α',1,'s')}
+${Q(740,330,`W_P = m g ${fr('y_f − y_i','sen α')} (− sen α)`,2,'s')}
+${Q(740,420,'W_P = m g y_i − m g y_f',2,'s box')}
+${N(740,500,480,'<b>No depende del camino</b>, solo de la altura inicial y final.',3)}
+${svg(`<g data-b="3">${dot(780,680,null,6)}${dot(1180,560,null,6)}${tx(780,705,'A',null,'lab')}${tx(1200,545,'B',null,'lab')}<line x1="780" y1="680" x2="1180" y2="560" class="ln" style="stroke:var(--acc)"/><path d="M780 680 Q900 520 1180 560" class="ln" style="stroke:var(--acc);opacity:.7"/><polyline points="780,680 860,620 930,690 1010,600 1090,660 1180,560" class="ln" style="stroke:var(--acc);opacity:.5"/></g>`)}`,
+beats:[
+`Situación tres: el objeto sube por un plano inclinado en un ángulo alfa. Ahora el peso y el desplazamiento forman un ángulo theta que no es ni 0 ni 180 grados.`,
+`Dos datos de geometría. La distancia recorrida en el plano es d igual a y f menos y i, dividido por seno de alfa. Y el ángulo theta entre el peso y el desplazamiento cumple que coseno de theta es igual a menos seno de alfa.`,
+`Reemplazo en W igual a m g d coseno theta: m g por y f menos y i sobre seno alfa, por menos seno alfa. Los senos se cancelan. Queda: m g y i menos m g y f. ¡Otra vez la misma!`,
+`Conclusión: el trabajo del peso no depende del camino. Cae, sube, va por un plano o vuela como proyectil: siempre es m g y inicial menos m g y final. Solo importan la altura donde empieza y la altura donde termina.`],
+loop(st,r){const p=(Math.sin(st*.8)+1)/2;setT(r,'bk52',230+240*p,535.8-140*p)}
+});
+
+S({title:'Energía potencial gravitatoria',
+html:`${svg(`
+${arr(220,670,220,200,'line','y',0,[220,182])}
+<g data-b="1"><line x1="160" y1="470" x2="520" y2="470" class="ln2 dashl" style="stroke:var(--acc)"/>${tx(360,498,'y = 0 (tú eliges)',null,'smacc')}</g>
+<g data-b="1">${ball(300,290,16,'')}${tx(330,290,'U'+sb('g')+' > 0',null,'lab','start')}</g>
+<g data-b="1" data-d=".2">${ball(300,452,16,'')}${tx(330,438,'U'+sb('g')+' = 0',null,'lab','start')}</g>
+<g data-b="2">${ball(300,610,16,'')}${tx(330,610,'U'+sb('g')+' < 0',null,'lab','start')}</g>`)}
+${Q(620,180,'U_g = m g y',0,'xl box')}
+${N(620,320,580,'<i>y</i>: altura medida desde un nivel cero que <b>tú eliges</b>, y mantienes en todo el problema.',1)}
+${Q(620,430,'W_P = U_{g,i} − U_{g,f} = −ΔU_g',3,'l')}
+${Q(620,535,'{{baja:}} ΔU_g < 0  →  W_P > 0',4,'s')}
+${Q(620,600,'{{sube:}} ΔU_g > 0  →  W_P < 0',4,'s')}`,
+beats:[
+`Como esa expresión aparece siempre, le ponemos nombre. La energía potencial gravitatoria es U g igual a m g y. Es la energía que tiene un cuerpo por su posición: por su altura.`,
+`La y es la altura medida desde un nivel cero que tú eliges. El suelo, la mesa, el punto más bajo del problema, lo que te convenga. Pero una vez que lo eliges, lo mantienes en todo el problema.`,
+`Si el cuerpo está bajo tu nivel cero, y es negativa, y U g también es negativa. Está totalmente permitido. Lo que importa físicamente siempre son las diferencias de U g, y esas no dependen de dónde pusiste el cero.`,
+`Con esto, el trabajo del peso se escribe: W peso igual a U g inicial menos U g final. O, más corto: W peso igual a menos delta U g.`,
+`¿Por qué el signo menos? Si el cuerpo baja, U g disminuye, delta U g es negativo, y el trabajo del peso es positivo: el peso lo acelera. Si el cuerpo sube, U g aumenta, y el trabajo del peso es negativo: el peso lo frena. Tiene todo el sentido.`]
+});
+
+S({title:'Fuerzas variables: área bajo la curva',
+html:`
+${N(90,170,560,'<i>F d</i> cos <i>α</i> solo sirve si la fuerza es <b>constante</b>.',0)}
+${svg(`
+<g data-b="1">${arr(120,560,580,560,'line','x',null,[598,560])}${arr(130,580,130,250,'line','F',null,[130,232])}
+<rect x="220" y="360" width="250" height="200" style="fill:rgba(180,140,255,.22);stroke:var(--acc);stroke-width:2"/>
+${tx(345,460,'W = F d',null,'lab')}${tx(220,590,'x'+sb('i'),null,'lab')}${tx(470,590,'x'+sb('f'),null,'lab')}</g>
+<g data-b="2">${arr(700,400,1215,400,'line','x',null,[1234,400])}${arr(720,655,720,230,'line','F'+sb('e,x'),null,[720,212])}
+${ln(720,400,1180,640,null,'ln','stroke:var(--ela);stroke-width:4')}
+<polygon points="840,400 1080,400 1080,587.8 840,462.6" data-x="3" style="fill:rgba(180,140,255,.25);stroke:var(--acc);stroke-width:2"/>
+<line x1="720" y1="462.6" x2="840" y2="462.6" class="ln2 dashl"/><line x1="720" y1="587.8" x2="1080" y2="587.8" class="ln2 dashl"/>
+${tx(705,462,'−k x'+sb('i'),null,'lab','end')}${tx(705,588,'−k x'+sb('f'),null,'lab','end')}${tx(840,375,'x'+sb('i'),null,'lab')}${tx(1080,375,'x'+sb('f'),null,'lab')}</g>
+<g data-b="3"><polygon points="720,400 1080,400 1080,587.8" style="fill:rgba(244,181,92,.28);stroke:var(--ela);stroke-width:2"/>${tx(1110,500,'k x',null,'lab','start')}${tx(900,375,'x',null,'lab')}</g>`)}
+${Q(760,160,`W_e = ${fr('1','2')} k x_i^2 − ${fr('1','2')} k x_f^2`,2,'s box')}
+${Q(90,625,`{{triángulo:}} ${fr('1','2')} · x · k x = ${fr('1','2')} k x^2`,3,'s')}`,
+beats:[
+`Ahora el resorte. Pero hay un problema: la fórmula F d coseno alfa solo sirve para fuerzas constantes. Y la fuerza del resorte cambia a medida que se deforma.`,
+`Para fuerzas variables, el trabajo es el área bajo la curva en un gráfico de fuerza contra posición. Para una fuerza constante ese gráfico es un rectángulo, y su área es F por d. Coincide con lo que ya sabías.`,
+`Para el resorte, la fuerza es menos k x: una recta. El área entre x inicial y x final es un trapecio, bajo el eje. Calculando esa área, con su signo, resulta: el trabajo del resorte es un medio k x i al cuadrado, menos un medio k x f al cuadrado.`,
+`Para verlo más fácil: desde el largo natural, x igual a cero, hasta una deformación x, el área es un triángulo de base x y altura k x. Su área es un medio por x por k x, o sea un medio k x al cuadrado. De ahí sale ese un medio.`]
+});
+
+S({title:'Energía potencial elástica',
+html:`
+${Q(90,180,`U_e = ${fr('1','2')} k x^2`,0,'xl box')}
+${Q(90,330,'W_{resorte} = U_{e,i} − U_{e,f} = −ΔU_e',1,'l')}
+${N(90,430,560,'<i>x</i> = deformación desde l₀. Como está al cuadrado, <b><i>U</i><sub>e</sub> ≥ 0</b> siempre.',2)}
+${Q(90,545,'20 [cm] = 0,2 [m]  →  (0,2)^2 = 0,04',3,'s')}
+${Q(90,610,'{{no}}  20^2 = 400  ✕',3,'s dim')}
+${svg(`
+<g data-b="2">${wall(740,190,290)}${spr('',740,240,880,240,null,9,14)}${blk(880,205,80,70,'')}
+${wall(740,360,460)}${spr('',740,410,1040,410,null,9,14)}${blk(1040,375,80,70,'')}
+<line x1="960" y1="180" x2="960" y2="470" class="ln2 dashl"/>${tx(960,165,'l₀',null,'lab')}
+${tx(1020,240,'−5 cm',null,'sm','start')}${tx(1140,410,'+5 cm',null,'sm','start')}
+${tx(960,510,'misma U'+sb('e'),null,'smacc')}</g>`)}`,
+beats:[
+`Y otra vez aparece la misma estructura: algo inicial menos lo mismo final. Así que le ponemos nombre: la energía potencial elástica, U e igual a un medio k x al cuadrado.`,
+`El trabajo del resorte queda W resorte igual a menos delta U e. Igual que con el peso.`,
+`Importante: x es la deformación respecto al largo natural, como en Hooke. Y como está al cuadrado, U e nunca es negativa. Un resorte comprimido 5 centímetros guarda la misma energía que uno estirado 5 centímetros.`,
+`Y ojo con las unidades: k en newton por metro y x en metros. Si te dan centímetros, conviertes antes de elevar al cuadrado. 20 centímetros son 0,2 metros, y 0,2 al cuadrado es 0,04. No 400.`]
+});
+
+S({title:'Fuerzas conservativas',
+html:`
+${P(90,180,'Conservativas','acc',0)}
+${N(90,232,520,'Su trabajo depende solo del punto <b>inicial</b> y del <b>final</b>.',0)}
+${svg(`<g data-b="0">${dot(130,430,null,6)}${dot(560,330,null,6)}${tx(130,460,'A',null,'lab')}${tx(560,305,'B',null,'lab')}<line x1="130" y1="430" x2="560" y2="330" class="ln" style="stroke:var(--acc)"/><path d="M130 430 Q300 250 560 330" class="ln" style="stroke:var(--acc);opacity:.6"/><path d="M130 430 Q350 520 560 330" class="ln" style="stroke:var(--acc);opacity:.4"/>${tx(345,480,'mismo W por los tres caminos',null,'sm')}</g>
+<g data-b="2">${dot(720,430,null,6)}${dot(1160,330,null,6)}${tx(720,460,'A',null,'lab')}${tx(1160,305,'B',null,'lab')}<line x1="720" y1="430" x2="1160" y2="330" class="ln" style="stroke:var(--roce)"/><path d="M720 430 C780 200 1000 560 1160 330" class="ln" style="stroke:var(--roce);opacity:.55"/>${tx(940,355,'corto: −f d₁',null,'sm')}${tx(940,500,'largo: −f d₂ (más)',null,'sm')}</g>`)}
+${Q(90,530,'W_P = −ΔU_g',1,'s')}
+${Q(90,595,'W_{resorte} = −ΔU_e',1,'s')}
+${P(680,180,'No conservativa','roce',2)}
+${N(680,232,520,'El roce depende del <b>camino</b>: no tiene energía potencial.',2)}
+${Q(680,530,'{{peso, resorte  →  energía potencial}}',3,'s')}
+${Q(680,580,'{{roce  →  trabajo no conservativo}}',3,'s')}
+${Q(680,630,'{{normal  →  W = 0}}',3,'s')}`,
+beats:[
+`Resumamos. El trabajo del peso y el trabajo del resorte dependen solo del punto inicial y del punto final, no del camino que siga el cuerpo. A las fuerzas que cumplen esto se les llama fuerzas conservativas.`,
+`Para ellas, el trabajo siempre es menos el cambio de su energía potencial. Peso: menos delta U g. Resorte: menos delta U e.`,
+`El roce no es conservativo. Si vas de A a B por un camino largo, el roce te quita más energía que por un camino corto. Su trabajo depende del camino. Por eso el roce no tiene energía potencial.`,
+`Y la normal, en todos nuestros problemas, no hace trabajo porque es perpendicular al movimiento. Así que en la práctica, la lista es simple: peso y resorte, conservativas. Roce, no conservativa. Normal, trabajo cero.`]
+});
+
+S({title:'Ejercicio: el péndulo',
+html:`${svg(`
+${ceil(250,410,200,0)}
+<g data-b="0"><line x1="330" y1="200" x2="330" y2="545" class="ln2 dashl"/>${pth('M535.7 445.1 A320 320 0 0 1 330 520',null,'ln2 dashl')}</g>
+${arc(330,200,70,-90,-50,'θ',0,96)}
+<line id="st57" class="ln" style="stroke-width:2.5"/>
+<g id="bob57"><circle r="18" class="obj"/></g>
+${tx(560,445,'A',0,'lab','start')}${tx(330,565,'B',0,'lab')}${tx(455,300,'L',0,'lab')}
+<g data-b="1">${arr(439.4,500.7,408.6,416.1,'ten','T',null,[392,415])}${arr(439.4,500.7,354.8,531.5,'vel','v',null,[338,550])}<circle cx="439.4" cy="500.7" r="12" class="obj" style="opacity:.6"/></g>
+<g data-b="2"><line x1="535.7" y1="445.1" x2="640" y2="445.1" class="ln2 dashl"/><line x1="330" y1="520" x2="640" y2="520" class="ln2 dashl"/>${dim(620,445.1,620,520,'h',null,645,482)}${dim(200,200,200,445,'L cos θ',null,160,322)}<line x1="200" y1="445.1" x2="535" y2="445.1" class="ln2 dashl" style="opacity:.5"/></g>`)}
+${Q(720,190,'W_T = 0 {{(T ⟂ movimiento)}}',1,'s')}
+${Q(720,262,'h = L − L cos θ = L (1 − cos θ)',2,'s')}
+${Q(720,340,'W_P = ΔK  →  m g L (1 − cos θ) = K_B − 0',3,'xs')}
+${Q(720,400,'K_B = m g L (1 − cos θ)',3,'s box')}
+${Q(720,500,`v_B = ${rt('2 g L (1 − cos θ)')}`,4,'s box')}`,
+beats:[
+`Ejercicio 2 de la clase 13. Un péndulo simple, de largo L y masa m, se suelta desde el punto A, formando un ángulo theta con la vertical. ¿Qué energía cinética y qué rapidez tiene al pasar por el punto más bajo, B?`,
+`Fuerzas sobre la masa: el peso y la tensión. La tensión siempre apunta hacia el punto de amarre, y la masa se mueve en un círculo alrededor de ese punto. Así que la tensión es perpendicular a la velocidad en todo momento, y su trabajo es cero.`,
+`Entonces solo trabaja el peso. ¿Cuánto bajó la masa? En A, la distancia vertical bajo el amarre es L coseno theta. En B es L completo. La diferencia es la altura que bajó: h igual a L menos L coseno theta, o sea L por 1 menos coseno theta.`,
+`Aplicamos el teorema: W total igual a delta K. El trabajo del peso es m g h, y K inicial es cero porque se suelta desde el reposo. Entonces K en B es m g L por 1 menos coseno theta.`,
+`Y la rapidez: un medio m v al cuadrado igual a m g L por 1 menos coseno theta. La masa se cancela. v en B es la raíz de 2 g L por 1 menos coseno theta.`],
+loop(st,r,j,bt){const d=j<3?40:40*Math.cos(bt*1.5),a=d*Math.PI/180,x=330+320*Math.sin(a),y=200+320*Math.cos(a);setT(r,'bob57',x,y);const s=r.querySelector('#st57');if(s){s.setAttribute('x1',330);s.setAttribute('y1',200);s.setAttribute('x2',x);s.setAttribute('y2',y)}}
+});
+
+S({title:'Propuesto: el pinball',
+html:`${svg(`
+<g data-b="0"><line x1="90" y1="600" x2="660" y2="500" class="ln"/><line x1="90" y1="600" x2="660" y2="600" class="ln2"/></g>
+${arc(90,600,90,0,10,'10°',0,128)}
+${wall(110,550,612,0)}
+${spr('sp58',111.6,582,196.3,567.1,0,7,10)}
+<g id="bl58">${ball(0,0,14,'',0)}</g>
+<g data-b="1"><line x1="255.4" y1="556.7" x2="260.6" y2="586.3" class="ln2 dashl"/></g>
+${dim(201.5,596.7,260.6,586.3,'5 cm',1,232,624)}`)}
+${Q(700,178,'k = 1,20 [N/cm] = 120 [N/m]',1,'s')}
+${Q(700,236,'x = 0,05 [m],   m = 0,1 [kg]',1,'s')}
+${Q(700,300,`W_e = ${fr('1','2')}(120)(0,05)^2 − 0 = 0,15 [J]`,2,'s')}
+${Q(700,385,'h = 0,05 · sen 10° = 0,00868 [m]',3,'s')}
+${Q(700,443,'W_P = − m g h = −0,00868 [J]',3,'s')}
+${Q(700,505,'K = 0,15 − 0,00868 = 0,1413 [J]',4,'s')}
+${Q(700,570,`v = ${rt(fr('2 (0,1413)','0,1'))} ≈ 1,68 [m/s]`,4,'s box')}`,
+beats:[
+`Propuesto de la clase 13. El lanzador de un pinball tiene un resorte de constante 1,20 newton por centímetro. La mesa está inclinada 10 grados. El resorte se comprime 5 centímetros y lanza una bola de 100 gramos. ¿Con qué rapidez sale la bola? Sin roce, y el émbolo sin masa.`,
+`Primero, las unidades. 1,20 newton por centímetro son 120 newton por metro, porque un metro tiene 100 centímetros. 5 centímetros son 0,05 metros. Y 100 gramos son 0,1 kilos.`,
+`Trabajo del resorte mientras se descomprime: pasa de x igual a 0,05 a x igual a cero. W resorte igual a un medio por 120 por 0,05 al cuadrado, menos cero. Eso es 0,15 joules.`,
+`Trabajo del peso: la bola avanza 0,05 metros subiendo por la mesa inclinada. La altura que sube es 0,05 por seno de 10 grados: 0,00868 metros. W peso igual a menos m g h: menos 0,1 por 10 por 0,00868, igual a menos 0,00868 joules. La normal no trabaja.`,
+`Teorema: K final igual a 0,15 menos 0,00868, igual a 0,1413 joules. Despejamos v: raíz de 2 por 0,1413 dividido por 0,1. La rapidez de lanzamiento es unos 1,68 metros por segundo.`],
+on(j,r,m){const p=j>=4?1:0;animv(r,'p',p,2,v=>{const ux=.985,uy=-.173,Ls=86+60*Math.min(1,v*3),bd=Ls+14+Math.max(0,v-.33)/.67*330;setSpr(r,'sp58',111.6,582,111.6+ux*Ls,582+uy*Ls,7,10);setT(r,'bl58',111.6+ux*bd,582+uy*bd)},m)}
+});
+
+S({title:'Ejercicio: carro que comprime un resorte',
+html:`${svg(`
+<g data-b="0"><polygon points="110,640 640,640 640,393" class="obj" style="fill:#0e0e14"/></g>
+${arc(110,640,70,0,25,'θ',0,96)}
+<g data-b="0"><line x1="605" y1="365" x2="630" y2="419" class="ln" style="stroke-width:4"/></g>
+${spr('',532.4,423.2,614.4,385,0,6,10)}
+<g data-b="0"><rect x="-30" y="-36" width="60" height="36" rx="5" class="obj" transform="translate(190,602.7) rotate(-25)"/></g>
+${arr(232,566,312,529,'vel','v'+sb('1'),0,[300,505])}
+${dim(237.7,613.6,544.7,470.4,'L',0,400,566)}
+${dim(544.7,470.4,587.7,450.4,'x',3,604,480)}`)}
+${Q(700,180,'{{tramo 1:}} W_P = − M g L sen θ',1,'s')}
+${Q(700,245,`${fr('1','2')} M v^2 − ${fr('1','2')} M v_1^2 = − M g L sen θ`,2,'xs')}
+${Q(700,315,'v^2 = v_1^2 − 2 g L sen θ',2,'s box')}
+${Q(700,400,`{{tramo 2:}} W_P = − M g x sen θ,  W_e = − ${fr('1','2')} k x^2`,3,'xs')}
+${Q(700,475,`0 − ${fr('1','2')} M v^2 = − M g x sen θ − ${fr('1','2')} k x^2`,4,'xs')}
+${Q(700,560,`${fr('1','2')} k x^2 + M g sen θ · x − ${fr('1','2')} M v^2 = 0`,4,'xs box')}`,
+beats:[
+`Ejercicio 1 de la clase 13, en versión algebraica. Un carro de masa M sube por un plano inclinado en un ángulo theta, sin roce, con rapidez inicial v 1. Recorre una distancia L y choca un resorte de constante k, que comprime una distancia máxima x.`,
+`Primer tramo, hasta tocar el resorte. Solo trabaja el peso, porque la normal es perpendicular al plano. El carro subió una altura L seno theta, así que el trabajo del peso es menos M g L seno theta.`,
+`Teorema: un medio M v al cuadrado, menos un medio M v 1 al cuadrado, igual a menos M g L seno theta. Despejando: v al cuadrado igual a v 1 al cuadrado menos 2 g L seno theta. Esa es la rapidez con que llega al resorte.`,
+`Segundo tramo: comprimiendo el resorte una distancia x, hasta detenerse. Trabaja el peso, porque el carro sube una altura x seno theta más. Y trabaja el resorte, que pasa de deformación cero a deformación x: su trabajo es menos un medio k x al cuadrado.`,
+`Teorema: cero menos un medio M v al cuadrado, igual a menos M g x seno theta, menos un medio k x al cuadrado. Ordenando todo a un lado, queda una ecuación cuadrática en x. La resuelves con la fórmula, y te quedas con la raíz positiva, porque x es una distancia.`]
+});
+/* ===================== ENERGÍA MECÁNICA ===================== */
+CH('Energía mecánica','Clase 14','Capítulo seis: energía mecánica. Este es el corazón del certamen. Si dominas este capítulo, la mayoría de los problemas salen.');
+
+S({title:'Qué es la energía mecánica',
+html:`
+<div class="eq xl" style="left:90px;top:180px" data-b="0"><i>E</i> = <span style="color:var(--K)"><i>K</i></span> + <span style="color:var(--Ug)"><i>U</i><sub>g</sub></span> + <span style="color:var(--Ue)"><i>U</i><sub>e</sub></span></div>
+<div class="panel" style="left:90px;top:330px;width:330px;height:160px" data-b="1"></div>
+<div class="panel" style="left:470px;top:330px;width:330px;height:160px" data-b="1" data-d=".2"></div>
+<div class="panel" style="left:850px;top:330px;width:330px;height:160px" data-b="1" data-d=".4"></div>
+${Q(115,350,`K = ${fr('1','2')} m v^2`,{b:1},'s')}${N(115,440,290,'depende del <b>movimiento</b>',{b:1})}
+${Q(495,358,'U_g = m g y',{b:1,d:.2},'s')}${N(495,440,290,'depende de la <b>altura</b>',{b:1,d:.2})}
+${Q(875,350,`U_e = ${fr('1','2')} k x^2`,{b:1,d:.4},'s')}${N(875,440,290,'depende de la <b>deformación</b>',{b:1,d:.4})}
+${N(90,560,1000,'“La energía no se crea ni se destruye: se transforma.” Ahora vamos a ver <b>cuándo</b> la energía mecánica se conserva y cuándo no.',2)}`,
+beats:[
+`Último eslabón, y el más importante para el certamen: la energía mecánica. Es simplemente la suma de las tres energías que ya conocemos: E igual a K más U g más U e.`,
+`K depende del movimiento: un medio m v al cuadrado. U g depende de la posición, de la altura: m g y. Y U e depende de la deformación del resorte: un medio k x al cuadrado.`,
+`Seguro ya escuchaste que la energía no se crea ni se destruye, solo se transforma. Lo que vamos a hacer ahora es ver exactamente cuándo la energía mecánica se conserva, y cuándo no.`]
+});
+
+S({title:'La ecuación del certamen',
+html:`
+${Q(140,180,'W_{total} = ΔK',0,'l')}
+${Q(140,265,'W_c + W_{nc} = ΔK',1,'l')}
+${Q(140,350,'−ΔU_g − ΔU_e + W_{nc} = ΔK',2,'l')}
+${Q(140,435,'W_{nc} = ΔK + ΔU_g + ΔU_e',3,'l')}
+${Q(140,540,'W_{nc} = ΔE',4,'xl box')}
+${N(800,190,420,'Teorema del capítulo 4.',0)}
+${N(800,275,420,'<b>c</b>: peso y resorte. <b>nc</b>: roce y fuerzas externas.',1)}
+${N(800,360,420,'<i>W</i><sub>P</sub> = −Δ<i>U</i><sub>g</sub> &nbsp; <i>W</i><sub>e</sub> = −Δ<i>U</i><sub>e</sub>',2)}
+${N(800,445,420,'Paso los Δ<i>U</i> al otro lado, sumando.',3)}`,
+beats:[
+`Partimos del teorema que ya demostramos: el trabajo total es igual a delta K.`,
+`Separamos el trabajo total en dos partes: el trabajo de las fuerzas conservativas, que son el peso y el resorte, y el trabajo de las fuerzas no conservativas, que en nuestros problemas es básicamente el roce, más alguna fuerza externa si alguien empuja.`,
+`El trabajo conservativo ya lo conocemos: el del peso es menos delta U g, y el del resorte es menos delta U e. Los reemplazamos.`,
+`Pasamos los dos términos con delta U al otro lado, sumando. Queda: W no conservativo igual a delta K, más delta U g, más delta U e.`,
+`Pero delta K más delta U g más delta U e es exactamente el cambio de la energía mecánica, delta E. Entonces: W no conservativo igual a delta E. Esta es la ecuación que vas a usar en todo el certamen.`]
+});
+
+S({title:'Los dos casos',
+html:`
+<div class="panel" style="left:90px;top:180px;width:520px;height:250px" data-b="0"></div>
+<div class="panel" style="left:670px;top:180px;width:520px;height:250px;border-color:rgba(255,107,125,.5)" data-b="1"></div>
+${P(115,200,'Sin roce','peso',0)}${Q(115,262,'ΔE = 0',0,'l')}${Q(115,345,'E_i = E_f',0,'l acc')}
+${P(695,200,'Con roce','roce',1)}${Q(695,262,'ΔE = W_f',1,'l')}${Q(695,345,'E_f − E_i = − f d',1,'l')}
+${Q(90,470,'f = μ N',2,'s')}
+${Q(330,470,'{{horizontal:}} W_f = − μ m g d',2,'s')}
+${Q(330,530,'{{plano θ:}} W_f = − μ m g cos θ · d',2,'s')}
+${N(90,610,1100,'La normal y la tensión de un péndulo no hacen trabajo: <b>no cambian</b> la energía mecánica.',3)}`,
+beats:[
+`De ahí salen dos casos. Caso uno, sin roce: no hay trabajo no conservativo, así que delta E es cero. La energía mecánica se conserva: E inicial igual a E final. Puede pasar de cinética a potencial y de vuelta, pero el total no cambia.`,
+`Caso dos, con roce: delta E es igual al trabajo del roce, que es negativo. E final menos E inicial igual a menos f por d. La energía mecánica disminuye: el roce la convierte en calor.`,
+`El roce cinético es mu por N. En una superficie horizontal, sin otras fuerzas verticales, N es m g, así que W roce es menos mu m g d. En un plano inclinado en ángulo theta, N es m g coseno theta, y W roce es menos mu m g coseno theta, por d.`,
+`La normal no rompe la conservación de la energía, porque su trabajo es cero. Y la tensión de un péndulo tampoco, por la misma razón.`]
+});
+
+S({title:'Gráficos de energía (barras)',
+html:`
+${bars('g64a',170,190,'A',0)}${bars('g64b',560,190,'B',0)}
+${svg(`<g data-b="3">${arr(400,330,540,330,'roce','W'+sb('roce'),null,[470,300])}</g>`)}
+${N(880,190,360,'Una columna por tipo de energía, en cada instante.',0)}
+${N(880,290,360,'<b>Suma de alturas = E.</b> Columna vacía: esa energía vale cero.',1)}
+${Q(880,410,'{{sin roce:}} ΔE = 0',2,'s')}
+${N(880,460,360,'Se trasvasija de una columna a otra.',2)}
+${Q(880,540,'{{con roce:}} ΔE = W_f < 0',3,'s')}
+${N(880,590,360,'La suma baja justo lo que se comió el roce.',3)}`,
+beats:[
+`La herramienta que pide tu profesor son los gráficos de energía, o de barras. Para cada instante importante dibujas tres columnas: K, U g y U e. La altura de cada columna es cuánta energía hay de ese tipo.`,
+`La suma de las tres alturas es la energía mecánica en ese instante. Una columna vacía significa que esa energía vale cero.`,
+`Si entre dos instantes no hay roce, la suma total es la misma. La energía solo se trasvasija de una columna a otra: aquí parte de la potencial gravitatoria se convirtió en cinética, y toda la elástica también.`,
+`Si entre dos instantes hay roce, la suma total baja, y baja justo lo que se comió el roce. Entre los dos gráficos se anota W roce, para no olvidarlo.`],
+on(j,r){setB(r,'g64a',[.2,.5,.3],['2','5','3'],'E = 10');if(j<2)setB(r,'g64b',[0,0,0],null,'');else if(j===2)setB(r,'g64b',[.7,.3,0],['7','3',''],'E = 10');else setB(r,'g64b',[.45,.3,0],['4,5','3',''],'E = 7,5')}
+});
+
+S({title:'Ejemplo: caída libre',
+html:`${svg(`
+${gnd(100,420,630,0)}
+${dim(150,240,150,630,'h',0,120,430)}
+<g data-b="0"><line x1="170" y1="435" x2="400" y2="435" class="ln2 dashl"/>${tx(410,435,'h/2',null,'lab','start')}</g>
+${tx(330,240,'A',0,'lab')}${tx(330,435,'B',2,'lab')}${tx(330,612,'C',4,'lab')}
+<g id="b65">${ball(0,0,18,'m',0)}</g>
+${tx(260,665,'y = 0',0,'sm')}`)}
+${bars('g65a',450,180,'A',1)}${bars('g65b',700,180,'B',2)}${bars('g65c',950,180,'C',4)}
+${Q(450,520,`m g h = m g ${fr('h','2')} + ${fr('1','2')} m v_B^2  →  v_B^2 = g h`,3,'s')}
+${Q(450,615,`v_B = ${rt('g h')}       v_C = ${rt('2 g h')}`,4,'s box')}`,
+beats:[
+`Primer ejemplo de la clase 14. Una masa m se suelta desde el reposo en A, a una altura h. Pasa por B, a la mitad de la altura, y llega a C, justo antes de tocar el suelo. Ponemos el nivel cero en el suelo.`,
+`En A: está quieta, así que K es cero. No hay resorte, así que U e es cero. Solo hay U g: E A igual a m g h. Una sola columna, turquesa.`,
+`En B: está a altura h medios y además se mueve. E B igual a m g h medios, más un medio m v B al cuadrado. Mitad potencial, mitad cinética.`,
+`Sin roce, E A igual a E B. m g h igual a m g h medios más un medio m v B al cuadrado. Dividimos todo por m: la masa se cancela. Restamos g h medios: queda g h medios igual a un medio v B al cuadrado. Multiplicamos por 2: v B al cuadrado igual a g h.`,
+`Entonces v B es la raíz de g h. Y en C, a altura cero, toda la energía es cinética: m g h igual a un medio m v C al cuadrado, así que v C es la raíz de 2 g h. Las barras lo muestran clarito: la columna turquesa se va vaciando en la morada.`],
+on(j,r,m){const y=pick(j,{0:240,2:435,4:612});animv(r,'y',y,1.2,v=>setT(r,'b65',260,v),m);
+  setB(r,'g65a',[0,1,0],null,'m g h');setB(r,'g65b',[.5,.5,0],null,`m g h/2 + ½ m v_B^2`);setB(r,'g65c',[1,0,0],null,'½ m v_C^2')}
+});
+
+S({title:'Ejemplo: bloque que frena con roce',
+html:`${svg(`
+${gnd(100,1180,380,0,true)}
+<g id="b66">${blk(-45,-60,90,60,'m',0)}</g>
+${tx(150,410,'A',0,'lab')}${tx(560,410,'B',0,'lab')}${tx(960,410,'C',0,'lab')}
+${dim(150,435,560,435,'d',0,355,455)}${dim(560,435,960,435,'L',0,760,455)}
+${arr(150,295,250,295,'vel','v'+sb('A'),0,[280,280])}`)}
+${bars('g66a',95,480,'A',1,'sm')}${bars('g66b',455,480,'B',2,'sm')}${bars('g66c',855,480,'C',3,'sm')}
+${Q(640,165,'E_B − E_A = − μ m g d',3,'s')}
+${Q(640,225,'E_C − E_A = − μ m g (d + L)',3,'s')}`,
+beats:[
+`Segundo ejemplo. Un bloque se mueve sobre una superficie horizontal con roce. En A tiene rapidez v A. Recorre una distancia d hasta B, y luego una distancia L más hasta C, donde se detiene.`,
+`Todo es horizontal, así que U g no cambia: ponemos el nivel cero en el piso y U g vale cero siempre. Tampoco hay resorte. Solo existe la columna K. En A: E A igual a un medio m v A al cuadrado.`,
+`En B va más lento, porque el roce le ha estado quitando energía. E B es un medio m v B al cuadrado, una columna más chica.`,
+`En C se detuvo: E C es cero. Las ecuaciones: E B menos E A igual a menos mu m g d. Y E C menos E A igual a menos mu m g por d más L. La columna morada se va achicando hasta desaparecer: toda la energía cinética se la comió el roce.`],
+on(j,r,m){const x=pick(j,{0:150,2:560,3:960});animv(r,'x',x,2,v=>setT(r,'b66',v,380),m);
+  setB(r,'g66a',[.95,0,0],null,'½ m v_A^2');setB(r,'g66b',[.55,0,0],null,'½ m v_B^2');setB(r,'g66c',[0,0,0],null,'E_C = 0')}
+});
+
+const P67=`${svg(`
+<g data-b="0"><path d="M140 200 A180 180 0 0 0 320 380" class="ln"/><line x1="320" y1="380" x2="760" y2="380" class="ln" style="stroke:var(--roce);stroke-width:4"/><line x1="760" y1="380" x2="940" y2="380" class="ln"/>${wall(940,300,380)}</g>
+${tx(540,405,'μ  ·  largo 2h',0,'sm')}
+${dim(105,200,105,380,'h',0,80,290)}
+${spr('sp67',820,364,940,364,0,7,12)}
+<g id="b67">${ball(0,0,16,'',0)}</g>
+${tx(130,180,'A',0,'lab')}${tx(320,415,'B',0,'lab')}${tx(760,415,'C',0,'lab')}${tx(780,320,'D',0,'lab')}
+<g data-b="1"><line x1="290" y1="380" x2="980" y2="380" class="ln2 dashl" style="stroke:var(--acc)"/>${tx(1010,380,'y = 0',null,'smacc','start')}</g>`)}`;
+
+S({title:'Ejemplo completo: pista, roce y resorte',
+html:`${P67}
+${bars('g67a',120,440,'A',2,'sm')}${bars('g67b',400,440,'B',3,'sm')}${bars('g67c',680,440,'C',4,'sm')}${bars('g67d',960,440,'D',5,'sm')}
+${svg(`<g data-b="4">${arr(620,560,670,560,'roce','',null)}${tx(645,530,'W'+sb('roce'),null,'lab')}</g>`)}`,
+beats:[
+`Ahora, el ejemplo completo de la clase 14. Un bloque de masa m parte del reposo en A, a una altura h. Baja por una pista curva sin roce hasta B. Cruza el tramo horizontal BC, de largo 2 h, que sí tiene roce, con coeficiente mu. Y al final choca un resorte de constante k, sin roce, hasta comprimirlo al máximo, una distancia delta, en el punto D. ¿Cuánto vale delta?`,
+`Paso uno: el nivel cero. Lo ponemos en el tramo horizontal. Así, B, C y D tienen altura cero, y A tiene altura h.`,
+`Paso dos: la energía en cada punto. En A el bloque está quieto y arriba. Solo hay U g: m g h.`,
+`En B está abajo y moviéndose. Solo hay K: un medio m v B al cuadrado. Entre A y B no hay roce, así que esta columna tiene la misma altura que la de A.`,
+`En C sigue abajo, pero va más lento, porque cruzó el tramo con roce. Solo K, pero más bajita. La diferencia entre B y C es el trabajo del roce: menos mu m g por 2 h.`,
+`En D, la compresión máxima. Atento: en ese instante exacto el bloque se detiene, su rapidez es cero. Solo hay U e: un medio k delta al cuadrado. Entre C y D no hay roce, así que tiene la misma altura que la columna de C.`],
+on(j,r,m){const P={0:[156,200],3:[320,364],4:[744,364],5:[764,364]};animv(r,'p',pick(j,P),1.6,v=>{setT(r,'b67',v[0],v[1]);setSpr(r,'sp67',Math.max(780,Math.min(820,v[0]+16)),364,940,364,7,12)},m);
+  setB(r,'g67a',[0,1,0],null,'m g h');setB(r,'g67b',[1,0,0],null,'½ m v_B^2');setB(r,'g67c',[.6,0,0],null,'½ m v_C^2');setB(r,'g67d',[0,0,.6],null,'½ k δ^2')}
+});
+
+S({title:'Encadenar y despejar δ',
+html:`
+${Q(90,170,`E_A = E_B  →  m g h = ${fr('1','2')} m v_B^2`,0,'s')}
+${Q(90,250,`E_C = E_B + W_f  →  ${fr('1','2')} m v_C^2 = ${fr('1','2')} m v_B^2 − μ m g (2h)`,0,'s')}
+${Q(90,340,`E_D = E_C  →  ${fr('1','2')} k δ^2 = ${fr('1','2')} m v_C^2`,0,'s')}
+${Q(90,430,`${fr('1','2')} k δ^2 = m g h − 2 μ m g h = m g h (1 − 2μ)`,0,'s box')}
+${Q(90,555,`δ = ${rt(fr('2 m g h (1 − 2μ)','k'))}`,1,'l box')}
+${N(700,560,500,'<b>Chequeo:</b> si <i>μ</i> ≥ 0,5, entonces (1 − 2<i>μ</i>) ≤ 0: el bloque nunca llega al resorte.',2)}`,
+beats:[
+`Paso tres: encadenar. E A igual a E B. E C igual a E B más el trabajo del roce. Y E D igual a E C. Juntando todo, partiendo de m g h y restando lo que se come el roce: un medio k delta al cuadrado igual a m g h menos 2 mu m g h. Factorizando: m g h por 1 menos 2 mu.`,
+`Paso cuatro: despejar. Multiplico por 2 y divido por k: delta al cuadrado igual a 2 m g h por 1 menos 2 mu, sobre k. Saco raíz: delta igual a la raíz de 2 m g h por 1 menos 2 mu, sobre k.`,
+`Y siempre, el chequeo de sentido. Si mu fuera 0,5 o más, el paréntesis da cero o negativo. Eso significa que el roce se come toda la energía antes de llegar al resorte, y el bloque nunca lo toca. Tiene sentido físico. Hacer este chequeo en el certamen te salva puntos.`]
+});
+
+const P68=(rest)=>`${svg(`
+${gnd(150,470,640,0)}
+${spr('sp68',290,640,290,500,0,8,16)}
+<g id="b68">${blk(-50,-50,100,50,'1 kg',0)}</g>
+<g data-b="0"><line x1="170" y1="500" x2="420" y2="500" class="ln2 dashl" style="stroke:var(--acc)"/>${tx(160,500,'y = 0',null,'smacc','end')}</g>
+<g data-b="0"><line x1="345" y1="380" x2="420" y2="380" class="ln2 dashl"/>${tx(430,380,'l₀',null,'lab','start')}</g>
+${rest||''}`)}`;
+
+S({title:'Ejercicio: bloque lanzado por un resorte',
+html:`${P68(`<g data-b="1">${tx(440,500,'A',null,'lab','start')}${tx(470,380,'B',null,'lab','start')}<line x1="345" y1="260" x2="420" y2="260" class="ln2 dashl"/>${tx(430,260,'C',null,'lab','start')}</g>`)}
+${bars('g68a',520,170,'A',2)}${bars('g68b',760,170,'B',3)}${bars('g68c',1000,170,'C',4)}
+${Q(520,500,`U_e = ${fr('1','2')}(200)(0,2)^2 = 4 [J]`,2,'s')}
+${Q(520,572,'U_{g,B} = 1 · 10 · 0,2 = 2 [J]   K_B = 2 [J]  →  v_B = 2 [m/s]',3,'xs')}
+${Q(520,630,'m g h_{máx} = 4  →  h_{máx} = 0,4 [m]',4,'s box')}`,
+beats:[
+`Ejercicio de la clase 14. Un bloque de 1 kilo comprime 20 centímetros un resorte vertical de constante 200 newton por metro. Se suelta. El resorte lo empuja hacia arriba hasta su largo natural, y el bloque sigue subiendo solo, porque no está pegado al resorte.`,
+`Tres instantes. A: resorte comprimido, bloque quieto. B: el resorte llega a su largo natural. C: el bloque alcanza su altura máxima. Ponemos el nivel cero en A, la posición más baja.`,
+`En A, el bloque está quieto y a altura cero. Solo hay U e: un medio por 200 por 0,2 al cuadrado. 0,2 al cuadrado es 0,04; por 100 da 4 joules. Toda la energía del problema son estos 4 joules.`,
+`En B el resorte ya no está deformado: U e es cero. El bloque subió 0,2 metros: U g igual a 1 por 10 por 0,2, igual a 2 joules. Lo que falta para llegar a 4 es cinética: 2 joules. Entonces v B es la raíz de 2 por 2 dividido por 1: 2 metros por segundo.`,
+`En C, la altura máxima, la rapidez es cero. Solo hay U g. Toda la energía, los 4 joules, es potencial gravitatoria: m g h máx igual a 4. h máx igual a 4 dividido por 10: 0,4 metros, medidos desde A.`],
+on(j,r,m){const y=pick(j,{0:500,3:380,4:260});animv(r,'y',y,1.5,v=>{setT(r,'b68',290,v);setSpr(r,'sp68',290,640,290,Math.max(v,380),8,16)},m);
+  setB(r,'g68a',[0,0,1],['','','4 J'],'E = 4 J');setB(r,'g68b',[.5,.5,0],['2 J','2 J',''],'E = 4 J');setB(r,'g68c',[0,1,0],['','4 J',''],'E = 4 J')}
+});
+
+S({title:'La trampa: ¿dónde es máxima la rapidez?',
+html:(()=>{const ox=620,oy=660,sx=1400,sy=120;let pts=[];for(let i=0;i<=40;i++){const y=i/100,c=Math.max(0,.2-y),K=4-100*c*c-10*y;pts.push([ox+y*sx,oy-Math.sqrt(Math.max(0,2*K))*sy])}
+return `${P68(`<g data-b="1">${dot(375,420)}${arr(375,420,375,350,'ela','k x',null,[410,358])}${arr(375,420,375,490,'peso','m g',null,[418,482])}</g>`)}
+${svg(`<g data-b="0">${arr(ox,oy,ox+600,oy,'line','',null)}${arr(ox,oy+10,ox,oy-300,'line','',null)}${tx(ox+600,oy-22,'altura sobre A (m)',null,'sm','end')}${tx(ox+12,oy-300,'v (m/s)',null,'sm','start')}
+${[0,.1,.2,.3,.4].map(v=>tx(ox+v*sx,oy+24,String(v).replace('.',','),null,'sm')).join('')}${[1,2].map(v=>tx(ox-14,oy-v*sy,v,null,'sm','end')).join('')}
+<polyline points="${pts.map(p=>p.join(',')).join(' ')}" class="ln" style="stroke:var(--K);stroke-width:4"/>
+<line x1="${ox+.2*sx}" y1="${oy}" x2="${ox+.2*sx}" y2="${oy-2*sy}" class="ln2 dashl"/>${tx(ox+.2*sx+8,oy-2*sy-18,'B: 2 m/s',null,'sm','start')}</g>
+<g data-b="2"><line x1="${ox+.15*sx}" y1="${oy}" x2="${ox+.15*sx}" y2="${oy-Math.sqrt(4.5)*sy}" class="ln2 dashl" style="stroke:var(--acc)"/><circle cx="${ox+.15*sx}" cy="${oy-Math.sqrt(4.5)*sy}" r="8" style="fill:var(--acc)"/>${tx(ox+.15*sx-10,oy-Math.sqrt(4.5)*sy-26,'máx: 2,12 m/s',null,'smacc','end')}</g>`)}
+${Q(620,158,`k x = m g  →  x = ${fr('10','200')} = 0,05 [m]`,1,'s')}
+${Q(620,232,'4 = 0,25 + 1,5 + K  →  K = 2,25 [J]',2,'xs')}
+${Q(620,276,`v_{máx} = ${rt('4,5')} ≈ 2,12 [m/s]`,2,'s box')}`})(),
+beats:[
+`Parte c, la trampa: ¿dónde es máxima la rapidez? Mucha gente responde: en B, donde el resorte llega a su largo natural. Pero no. Mira el gráfico de rapidez contra altura: el máximo no está en B.`,
+`Mientras el resorte empuja hacia arriba más fuerte que el peso, la fuerza neta es hacia arriba y el bloque sigue acelerando. La rapidez es máxima justo cuando la fuerza del resorte iguala al peso, o sea cuando la aceleración es cero. k x igual a m g: x igual a 10 dividido por 200, igual a 0,05 metros. Al resorte todavía le quedan 5 centímetros de compresión, y el bloque ha subido 0,15 metros desde A.`,
+`Energía en ese punto: los 4 joules se reparten en U e, un medio por 200 por 0,05 al cuadrado, que es 0,25. U g, 1 por 10 por 0,15, que es 1,5. Y K, lo que queda: 2,25 joules. v máx es la raíz de 4,5: 2,12 metros por segundo. Un poco más que en B. Ahí estaba la trampa.`],
+on(j,r,m){const y=j>=1?410:500;animv(r,'y',y,1.4,v=>{setT(r,'b68',290,v);setSpr(r,'sp68',290,640,290,v,8,16)},m)}
+});
+
+S({title:'Propuesto: ¿dónde se detiene la caja?',
+html:`${svg(`
+<g data-b="0"><path d="M150 160 A200 200 0 0 0 330 360" class="ln"/><line x1="330" y1="360" x2="730" y2="360" class="ln" style="stroke:var(--roce);stroke-width:4"/><path d="M730 360 A200 200 0 0 0 910 160" class="ln"/></g>
+${dim(330,330,730,330,'L = 0,40 m',0,530,310)}
+${dim(110,160,110,360,'L/2',0,80,260)}
+<g id="b69">${ball(0,0,14,'',0)}</g>
+${tx(150,140,'A',0,'lab')}
+<g data-b="3">${arr(330,400,730,400,'acc','',null)}${tx(760,400,'0,4',null,'smacc','start')}</g>
+<g data-b="3" data-d=".6">${arr(730,435,330,435,'acc','',null)}${tx(300,435,'0,8',null,'smacc','end')}</g>
+<g data-b="3" data-d="1.2">${arr(330,470,530,470,'acc','',null)}${tx(560,470,'1,0 m: se detiene',null,'smacc','start')}</g>`)}
+${Q(90,540,`0 − m g ${fr('L','2')} = − μ m g s`,2,'s')}
+${Q(90,625,`s = ${fr('L/2','μ')} = ${fr('0,20','0,20')} = 1,0 [m]`,3,'s')}
+${Q(700,545,'{{se detiene en el centro de la parte plana}}',4,'s box')}
+${N(700,615,500,'La masa y <i>g</i> se cancelan.',4)}`,
+beats:[
+`Propuesto de la clase 14. Una caja se suelta desde el reposo a una altura L medios, en una pista con bordes curvos sin roce y una parte plana de largo L igual a 40 centímetros, con coeficiente de roce 0,20. ¿Dónde se detiene la caja?`,
+`El truco: la caja va y vuelve varias veces. Los bordes curvos no tienen roce, así que no le quitan energía. Toda la energía se pierde en la parte plana. Llamemos s a la distancia total que recorre en la parte plana, sumando todas las pasadas.`,
+`Energía inicial: m g por L medios. Energía final: cero, porque termina detenida en la parte plana, a altura cero. Trabajo del roce: menos mu m g s. Entonces, cero menos m g L medios igual a menos mu m g s.`,
+`Se cancela m g, y queda s igual a L medios dividido por mu. Eso es 0,20 dividido por 0,20: 1 metro. Pero la parte plana mide 0,4. Una pasada de ida: 0,4. Una de vuelta: 0,8 acumulado. Y le quedan 0,2 metros más.`,
+`Entonces, después de ir y volver, avanza 20 centímetros más desde el borde izquierdo y se detiene: justo en el centro de la parte plana. Fíjate que la masa y la gravedad se cancelaron: el resultado no depende de ellas.`],
+on(j,r,m){if(j<3){setT(r,'b69',164,175);r._v=r._v||{};r._v.q=null;return}
+  if(m){setT(r,'b69',530,346);return}
+  tween(r,'q',4.5,p=>{const s=p*1.0;let x;if(s<.4)x=330+s/.4*400;else if(s<.8)x=730-(s-.4)/.4*400;else x=330+(s-.8)/.2*200;setT(r,'b69',x,346)})}
+});
+/* ===================== CLASE 15 ===================== */
+CH('Ejercitación','Clase 15','Capítulo siete: los ejercicios de la clase 15. Aquí ya no hay teoría nueva. Solo aplicamos la receta, con calma.');
+
+S({title:'Ejercicio 1: el esquiador',
+html:`${svg(`
+<g data-b="0"><polyline points="90,600 180,250 380,600 600,291 660,600" class="ln" style="stroke:var(--line2)"/><polyline points="180,250 380,600 600,291" class="ln"/></g>
+<g data-b="0"><line x1="90" y1="600" x2="660" y2="600" class="ln2 dashl" style="stroke:var(--acc)"/>${tx(380,628,'valle: y = 0',null,'smacc')}</g>
+${dim(130,250,130,600,'H',0,108,425)}${dim(630,291,630,600,'h',0,652,445)}
+${tx(180,228,'850 m',0,'sm')}${tx(600,268,'750 m',0,'sm')}
+<g id="sk71">${ball(0,0,13,'',0)}</g>
+${tx(380,670,'L = 3,2 km  ·  θ ≈ 30°',0,'sm')}`)}
+${Q(700,175,`m g H = m g h + ${fr('1','2')} m v^2`,1,'s')}
+${Q(700,250,`v = ${rt('2 g (H − h)')} = ${rt('2000')} ≈ 44,7 [m/s]`,2,'s box')}
+${Q(700,345,'{{con roce:}} m g h − m g H = − μ N L',3,'s')}
+${Q(700,412,'N = m g cos θ  →  g (H − h) = μ g cos θ · L',4,'xs')}
+${Q(700,478,`μ = ${fr('H − h','L cos θ')} = ${fr('100','3200 · 0,866')} ≈ 0,036`,5,'s box')}
+${N(700,590,500,'Ojo: <i>L</i> en metros (3200), no en km.',5)}`,
+beats:[
+`Clase 15, ejercicio 1. Dos montes nevados están a 850 y 750 metros por encima del valle que los separa. Una pista de esquí de 3,2 kilómetros, con inclinación media de 30 grados, une las dos cumbres. Un esquiador parte del reposo desde la cumbre más alta.`,
+`Parte a: sin roce. Ponemos el nivel cero en el valle. Energía inicial: solo potencial, m g H. Energía final, en la cumbre baja: m g h más un medio m v al cuadrado. Sin roce, son iguales.`,
+`Despejamos: un medio v al cuadrado igual a g por H menos h. La masa se cancela. v es la raíz de 2 g por H menos h: raíz de 2 por 10 por 100, o sea raíz de 2000. Unos 44,7 metros por segundo. Fíjate que el largo de la pista no importó: solo la diferencia de alturas.`,
+`Parte b: ahora con roce, y queremos que se detenga justo en la cumbre baja. La energía final es m g h, con rapidez cero. Delta E igual al trabajo del roce: m g h menos m g H igual a menos mu N L.`,
+`En un plano inclinado, la normal es m g coseno theta. Reemplazamos: menos m g por H menos h, igual a menos mu m g coseno theta por L. Se cancelan m, g y los signos menos.`,
+`mu es H menos h, dividido por L coseno theta. 100 dividido por 3200 por 0,866, o sea 100 dividido por 2771. mu es aproximadamente 0,036. Un roce muy bajo, típico de la nieve. Y ojo: L va en metros, 3200, no 3,2.`],
+on(j,r,m){const path=(p)=>{const A=[180,250],V=[380,600],B=[600,291];const a=p<.5?A:V,b=p<.5?V:B,q=p<.5?p*2:(p-.5)*2;return[a[0]+(b[0]-a[0])*q,a[1]+(b[1]-a[1])*q-13]};
+  if(j<2||m){const p=j>=2?1:0;const P=path(p);setT(r,'sk71',P[0],P[1]);return}
+  if(j===2)tween(r,'sk',3,p=>{const P=path(p);setT(r,'sk71',P[0],P[1])})}
+});
+
+S({title:'Ejercicio 2: dos resortes',
+html:`${svg(`
+${ceil(300,420,220,0)}<g data-b="0"><line x1="300" y1="580" x2="420" y2="580" class="ln"/>${(()=>{let h='';for(let x=312;x<=420;x+=22)h+=`<line x1="${x}" y1="582" x2="${x-12}" y2="595" class="hatch"/>`;return h})()}</g>
+<g data-b="0"><line x1="360" y1="190" x2="360" y2="620" class="ln2 dashl"/>${tx(360,640,'x = 0',null,'sm')}${arr(300,400,640,400,'line','x',null,[660,400])}</g>
+${spr('s72a',360,220,540,400,0,9,12)}${spr('s72b',360,580,540,400,0,9,12)}
+<g id="m72">${ball(0,0,18,'m',0)}</g>
+${dim(330,220,330,400,'L',1,305,310)}
+<g data-b="2" data-x="4"><line x1="360" y1="420" x2="540" y2="420" class="ln2"/>${tx(450,445,'L',null,'lab')}${tx(470,285,'√2 L',null,'lab')}</g>`)}
+${N(700,170,330,'Anclajes a distancia <i>L</i> del eje, como en la figura.',1)}
+${bars('g72',1010,160,'',3,'sm')}
+${Q(700,410,`{{deformación en x = L:}} L (${rt('2')} − 1)`,2,'xs')}
+${Q(700,470,`E_i = 2 · ${fr('1','2')} k L^2 (${rt('2')} − 1)^2`,3,'s')}
+${Q(700,550,`E_f = ${fr('1','2')} m v^2`,4,'s')}
+${Q(700,620,`v = L (${rt('2')} − 1) ${rt(fr('2k','m'))} ≈ 0,586 L ${rt(fr('k','m'))}`,5,'xs box')}`,
+beats:[
+`Ejercicio 2. Una masa m está unida a dos resortes idénticos, de constante k y largo natural L, sobre una superficie horizontal sin roce. La masa solo puede moverse por el eje x. Se suelta desde el reposo en x igual a L. ¿Con qué rapidez pasa por la línea segmentada, en x igual a cero?`,
+`Usamos la geometría de la figura de la clase: cada resorte está anclado a una distancia L del eje x, uno arriba y otro abajo. En x igual a cero, cada resorte mide exactamente L: está en su largo natural. Si tu figura fuera distinta, el método es el mismo; solo cambian las deformaciones.`,
+`En x igual a L, cada resorte va desde su ancla hasta la masa: es la hipotenusa de un triángulo con catetos L y L. Mide raíz de 2 por L. Su deformación es raíz de 2 por L menos L, o sea L por, raíz de 2 menos 1.`,
+`La superficie es horizontal, así que U g no cambia y no la contamos. Sin roce, la energía se conserva. Al inicio: dos resortes deformados y la masa quieta. E inicial es 2 por un medio k, por L al cuadrado, por raíz de 2 menos 1, al cuadrado.`,
+`En x igual a cero los resortes están en su largo natural: U e es cero. Solo hay cinética: un medio m v al cuadrado. En las barras, la columna amarilla se vacía entera en la morada.`,
+`Igualamos y despejamos: v al cuadrado es 2 k L al cuadrado, por raíz de 2 menos 1 al cuadrado, sobre m. v es L por raíz de 2 menos 1, por la raíz de 2 k sobre m. Numéricamente, unos 0,586 por L por la raíz de k sobre m.`],
+on(j,r,m){const x=j>=4?360:540;animv(r,'x',x,1.6,v=>{setT(r,'m72',v,400);setSpr(r,'s72a',360,220,v,400,9,12);setSpr(r,'s72b',360,580,v,400,9,12)},m);
+  if(j>=4)setB(r,'g72',[.9,0,0],null,'x = 0');else setB(r,'g72',[0,0,.9],null,'x = L')}
+});
+
+const P73=`${svg(`
+<g data-b="0"><rect x="120" y="178" width="270" height="14" class="obj"/><line x1="140" y1="192" x2="140" y2="640" class="ln2"/><line x1="370" y1="192" x2="370" y2="640" class="ln2"/></g>
+<g data-b="0"><path d="M90 640 q25 -10 50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0" class="ln" style="stroke:var(--vel)"/>${tx(560,640,'agua: h = 0',null,'sm','start')}</g>
+${dim(100,190,100,640,'H = 90 m',0,70,415)}
+<polyline id="c73" class="spr" style="stroke:var(--ela)"/>
+<g id="p73">${ball(0,0,14,'',0)}</g>
+<g data-b="2"><line x1="300" y1="340" x2="460" y2="340" class="ln2 dashl"/>${tx(470,340,'l₀ = 30 m',null,'sm','start')}</g>
+<g data-b="3"><line x1="300" y1="395.5" x2="460" y2="395.5" class="ln2 dashl"/>${tx(470,398,'60 − x',null,'sm','start')}</g>`)}`;
+function bungee(r,j,m,y){animv(r,'y',y,1.6,v=>{setT(r,'p73',330,v);const e=r.querySelector('#c73');if(e){if(v<=340){e.setAttribute('points',`300,190 ${(300+330)/2},${(190+v)/2+10} 330,${v}`)}else e.setAttribute('points',springPts(300,190,330,v,10,7))}},m)}
+
+S({title:'Ejercicio 3: bungee (planteamiento)',
+html:`${P73}
+${P(600,180,'1 · arriba del puente','line',1)}${Q(600,232,'E_1 = m g H = 60 · 10 · 90 = 54 000 [J]',1,'s')}
+${P(600,318,'2 · cuerda en su largo natural','line',2)}${Q(600,370,`E_2 = m g (60) + ${fr('1','2')} m v^2`,2,'s')}
+${P(600,470,'3 · estiramiento máximo','line',3)}${Q(600,522,`E_3 = m g (60 − x) + ${fr('1','2')} k x^2`,3,'s')}`,
+beats:[
+`Ejercicio 3: el bungee. Una persona de 60 kilos salta desde un puente a 90 metros sobre el agua, atada a una cuerda elástica de largo natural 30 metros, que se comporta como un resorte de constante 400 newton por metro. El nivel cero es el agua, y no hay roce con el aire.`,
+`Parte a: tres instantes. Uno: arriba del puente, quieta. La cuerda está floja, no estirada. Solo hay U g: m g H. Con números: 60 por 10 por 90, igual a 54 mil joules.`,
+`Dos: la cuerda llega a su largo natural. La persona cayó 30 metros, así que está a 60 metros sobre el agua. La cuerda todavía no se estira, U e es cero. Tiene U g y K: m g por 60, más un medio m v al cuadrado.`,
+`Tres: el largo máximo de la cuerda. La persona se detiene un instante, así que K es cero. Si la cuerda se estiró una distancia x, la persona está a 60 menos x metros sobre el agua. E es m g por 60 menos x, más un medio k x al cuadrado.`],
+on(j,r,m){bungee(r,j,m,pick(j,{0:176,2:340,3:395.5}))}
+});
+
+S({title:'Ejercicio 3: bungee (resolver)',
+html:`
+${P(90,170,'b) rapidez en el largo natural','line',0)}
+${Q(90,222,`g · 90 = g · 60 + ${fr('1','2')} v^2  →  v = ${rt('600')} ≈ 24,5 [m/s]`,0,'xs box')}
+${P(90,320,'c) altura mínima','line',1)}
+${Q(90,372,'54 000 = 600 (60 − x) + 200 x^2',1,'s')}
+${Q(90,432,'200 x^2 − 600 x − 18 000 = 0  →  x^2 − 3x − 90 = 0',2,'xs')}
+${Q(90,485,`x = ${fr(`3 + ${rt('369')}`,'2')} ≈ 11,1 [m]`,2,'s')}
+${Q(90,590,'h_{mín} = 60 − 11,1 ≈ 48,9 [m]',3,'s box')}
+${P(720,170,'d) tocar el agua','line',4)}
+${Q(720,222,`x = 60 [m]  →  U_e = ${fr('1','2')}(400)(60)^2 = 720 000 [J]`,4,'xs')}
+${Q(720,300,`${fr('1','2')}(60) v_0^2 + 54 000 = 720 000`,5,'s')}
+${Q(720,385,'v_0 ≈ 149 [m/s]',5,'s box')}
+${N(720,460,480,'≈ 540 km/h. Imposible: por eso el enunciado lo llama un acto de irresponsabilidad.',5)}`,
+beats:[
+`Parte b: la rapidez cuando la cuerda está en su largo natural. E 1 igual a E 2: m g por 90 igual a m g por 60 más un medio m v al cuadrado. Se cancela la masa: un medio v al cuadrado igual a g por 30. v es la raíz de 600, unos 24,5 metros por segundo. Es simplemente caída libre de 30 metros.`,
+`Parte c: la altura mínima. E 1 igual a E 3: 54 mil igual a 600 por, 60 menos x, más 200 x al cuadrado. Ese 600 es m g, y el 200 es un medio de k.`,
+`Desarrollando: 54 mil igual a 36 mil, menos 600 x, más 200 x al cuadrado. Pasamos todo a un lado: 200 x al cuadrado menos 600 x menos 18 mil igual a cero. Dividimos por 200: x al cuadrado menos 3 x menos 90 igual a cero. Fórmula cuadrática: x es 3 más la raíz de 9 más 360, todo sobre 2. Raíz de 369 es 19,21, así que x es 11,1 metros. La raíz negativa no tiene sentido físico.`,
+`La altura mínima es 60 menos 11,1: unos 48,9 metros sobre el agua.`,
+`Parte d: para tocar el agua justo con rapidez cero, la persona tiene que bajar 90 metros, así que la cuerda se estira 60 metros. Abajo solo hay U e: un medio por 400 por 60 al cuadrado, que da 720 mil joules.`,
+`Arriba, ahora con rapidez inicial v cero: un medio por 60 por v cero al cuadrado, más 54 mil, igual a 720 mil. v cero al cuadrado es 666 mil dividido por 30, o sea 22 mil 200. v cero es unos 149 metros por segundo. Más de 500 kilómetros por hora: imposible. Por eso el enunciado lo llama un acto de irresponsabilidad.`]
+});
+
+S({title:'Propuesto: sistema de dos bloques',
+html:`${svg(`
+<g data-b="0"><line x1="90" y1="330" x2="560" y2="330" class="ln" style="stroke:var(--roce)"/>${tx(320,355,'con roce μ',null,'sm')}<polygon points="560,330 800,600 560,600" class="obj" style="fill:#0e0e14"/>${cir(560,316,14,null)}</g>
+${blk(300,270,90,60,'2',0)}${arr(470,300,395,300,'ten','F',0,[430,275])}
+<g data-b="0"><line x1="390" y1="300" x2="560" y2="302" class="ln" style="stroke-width:2.5"/><line x1="573" y1="322" x2="624" y2="398" class="ln" style="stroke-width:2.5"/></g>
+<g data-b="0"><rect x="-35" y="-50" width="70" height="50" rx="5" class="obj" transform="translate(644,424) rotate(48.4)"/>${tx(625,440,'1',null,'lab')}</g>
+${spr('',735,520,790,582,0,6,9)}
+${tx(560,640,'esquema simplificado',0,'sm')}`)}
+${Q(840,175,'E_{sistema} = Σ (K + U_g + U_e)',1,'xs')}
+${Q(840,235,'W_T^{(1)} + W_T^{(2)} = 0',1,'s')}
+${Q(840,315,'W_{nc} = W_F + W_f = ΔE_{sist}',2,'xs box')}
+${N(840,410,380,'Tres diagramas de barras, <i>E</i> en cada instante, y despejar <i>F</i>. El mismo método, con más columnas.',3)}`,
+beats:[
+`El propuesto de la clase 15 junta todo: dos bloques unidos por una cuerda, uno en un plano inclinado liso y otro en una superficie con roce, empujado por una fuerza F, y un resorte al final del plano. No lo vamos a resolver entero, pero te dejo la clave para que lo hagas tú.`,
+`Cuando hay dos cuerpos unidos por una cuerda ideal, puedes tomar el sistema completo. Su energía mecánica es la suma de K, U g y U e de los dos bloques. Y la tensión de la cuerda, en el sistema, no aporta: el trabajo que le hace a un bloque se lo quita al otro, así que suman cero.`,
+`La regla general es: W no conservativo igual a delta E. Y en W no conservativo entra todo lo que no sea peso ni resorte: el roce, siempre con signo negativo, y también fuerzas externas como F, con su propio signo según si van a favor o en contra del movimiento.`,
+`Con eso armas los tres diagramas de barras que piden, escribes la energía en cada instante, y despejas F. Es exactamente el mismo método de siempre, solo que con más columnas.`]
+});
+
+/* ===================== CLASE 17 ===================== */
+CH('Ejercitación certamen 2','Clase 17','Capítulo ocho: los cuatro problemas de la ejercitación del certamen 2. Antes de cada parte, intenta pausar y resolverla tú primero.');
+
+const P81=(extra)=>`${svg(`
+${ceil(300,420,190,0)}
+<g data-b="0"><line x1="360" y1="190" x2="360" y2="600" class="ln2 dashl"/><line x1="110" y1="600" x2="720" y2="600" class="ln"/>${(()=>{let h='';for(let x=122;x<=720;x+=22)h+=`<line x1="${x}" y1="602" x2="${x-12}" y2="615" class="hatch"/>`;return h})()}</g>
+<g data-b="0"><ellipse cx="360" cy="600" rx="287" ry="36" class="ln2 dashl"/></g>
+${spr('',360,190,647,582,0,12,11)}
+${ball(647,582,18,'m',0)}
+${arc(360,190,70,-90,-54.2,'θ',0,96)}
+${dim(360,650,647,650,'r',0,503,672)}
+${tx(500,370,'L',0,'lab')}
+${extra||''}`)}`;
+
+S({title:'Problema 1: resorte que gira',
+html:`${P81(`<g data-b="1">${arr(647,582,647,672,'peso','m g',null,[694,664])}${arr(647,582,647,492,'normal','N',{hl:'6'},[674,496])}${arr(647,582,582,493,'ela','kΔl',null,[560,478])}</g>
+<g data-b="2">${arr(790,470,700,470,'acel','a'+sb('c'),null,[745,444])}${tx(800,470,'hacia el centro',null,'sm','start')}</g>`)}
+${Q(760,560,'{{vertical:}} N + kΔl cos θ − m g = 0',3,'xs')}
+${Q(760,615,'{{radial:}} kΔl sen θ = m ω^2 r',3,'xs')}`,
+beats:[
+`Ahora sí, la ejercitación del certamen 2, clase 17. Problema 1. Un resorte de constante k cuelga de un soporte. En posición vertical tiene justo su largo natural. Abajo tiene una masa m, que se mueve sobre una mesa horizontal sin roce, en un círculo, con rapidez angular omega constante. El resorte queda estirado delta l y forma un ángulo theta con la vertical.`,
+`Parte a: el diagrama de cuerpo libre en la posición 1. Tres fuerzas: el peso m g hacia abajo, la normal N de la mesa hacia arriba, y la fuerza del resorte, k delta l, a lo largo del resorte, apuntando hacia el soporte, porque el resorte está estirado.`,
+`¿Y la predicción de la aceleración? Rapidez angular constante en un círculo horizontal: la aceleración es centrípeta, horizontal, y apunta hacia el centro del círculo, que está justo debajo del soporte. Su tamaño es omega al cuadrado por r.`,
+`Parte b: las ecuaciones de movimiento. Eje vertical, la masa no sube ni baja: N más k delta l coseno theta, menos m g, igual a cero. Eje radial, hacia el centro: k delta l seno theta igual a m omega al cuadrado por r.`]
+});
+
+S({title:'Problema 1: largo del resorte y despegue',
+html:`${P81(`<g data-b="2" data-x="3">${arr(647,582,647,492,'normal','N',null,[674,496])}</g><g data-b="3">${tx(700,520,'N = 0',null,'smacc','start')}</g>`)}
+${Q(760,175,'r = L sen θ',0,'s')}
+${Q(760,232,'kΔl sen θ = m ω^2 L sen θ',0,'s')}
+${Q(760,300,`L = ${fr('kΔl','m ω^2')}`,1,'l box')}
+${P(760,415,'Despegar  ⇔  N = 0','acc',2)}
+${Q(760,475,'kΔl cos φ = m g',3,'s')}
+${Q(760,540,`φ = arccos ${fr('m g','kΔl')}`,3,'s box')}`,
+beats:[
+`Parte c: el largo L del resorte. El radio del círculo es la proyección horizontal del resorte: r igual a L seno theta. Lo reemplazamos en la ecuación radial: k delta l seno theta igual a m omega al cuadrado, por L seno theta. El seno de theta está a ambos lados, así que se cancela.`,
+`Queda L igual a k delta l, dividido por m omega al cuadrado. Exactamente en función de m, omega, k y delta l, como pedían.`,
+`Parte d: la masa se despega de la mesa. ¿Qué significa despegarse? Que la mesa deja de empujarla: la normal se hace cero. Esa es la condición clave. Recuérdala siempre: despegarse, o perder contacto, significa normal igual a cero.`,
+`Con N igual a cero en la ecuación vertical, y llamando phi al ángulo en ese instante: k delta l coseno phi igual a m g. Despejando: coseno de phi es m g sobre k delta l, y phi es el arcocoseno de m g sobre k delta l.`]
+});
+
+const P82=(x,extra)=>`${svg(`
+${gnd(90,1190,330,0)}
+<g data-b="0"><line x1="330" y1="250" x2="330" y2="345" class="ln2 dashl"/>${tx(210,232,'lanzamiento',null,'sm')}${tx(760,232,'detención',null,'sm')}</g>
+${dim(90,372,330,372,'50 cm',0,210,394)}${dim(330,372,1190,372,'7,5 m',0,760,394)}${dim(90,410,1190,410,'8,0 m',0,640,430)}
+${blk(x-30,310,60,20,'',0)}
+${extra||''}`)}`;
+
+S({title:'Problema 2: el tejo, zona de detención',
+html:`${P82(700,`<g data-b="2">${arr(700,310,700,245,'normal','N',null,[728,252])}${arr(712,330,712,385,'peso','P',null,[738,382])}${arr(670,320,600,320,'roce','f',null,[590,298])}${arr(740,290,820,290,'vel','v',null,[845,290])}</g>`)}
+${N(90,170,1100,'Disco de 400 g, <i>μ</i> = 0,25 en toda la cancha, parte del reposo.',0)}
+${Q(90,460,'N = m g = 4 [N],    f = μ N = 1 [N]',3,'s')}
+${Q(90,525,'W_{neto} = − f d = − 1 · 7,5 = − 7,5 [J]',3,'s box')}
+${Q(90,615,'− 7,5 = 0 − K_{máx}  →  K_{máx} = 7,5 [J]',4,'s box')}
+${N(760,470,430,'Solo el roce hace trabajo no nulo: peso y normal son perpendiculares al movimiento.',2)}`,
+beats:[
+`Problema 2: el tejo. Un disco de 400 gramos. En la zona de lanzamiento, de 50 centímetros, una persona lo empuja con un palo, aplicando una fuerza F constante a 37 grados con la horizontal. Después el disco desliza solo hasta detenerse a 8 metros del punto de partida. El coeficiente de roce es 0,25 en toda la cancha.`,
+`Primero una cuenta que se olvida mucho: la zona de detención mide 8 menos 0,5, o sea 7,5 metros. Y el disco parte del reposo.`,
+`Parte a: diagrama en la zona de detención. Peso hacia abajo, normal hacia arriba, y roce hacia atrás. El peso y la normal son perpendiculares al movimiento, así que no trabajan. Solo el roce hace trabajo no nulo.`,
+`Parte b: aquí la normal es igual al peso, 0,4 por 10, o sea 4 newton. El roce es 0,25 por 4, igual a 1 newton. Trabajo neto: menos 1 por 7,5, igual a menos 7,5 joules.`,
+`Parte c: la máxima energía cinética. El disco acelera mientras lo empujan y frena después. Así que la K máxima ocurre justo al salir de la zona de lanzamiento. En la zona de detención: W neto igual a delta K. Menos 7,5 igual a cero menos K máx. Entonces K máx es 7,5 joules.`],
+});
+
+S({title:'Problema 2: el tejo, zona de lanzamiento',
+html:`${P82(210,`<g data-b="0">${arr(122,254,203,314,'ten','F',null,[110,240])}${arc(210,320,50,143,180,'37°',null,74)}<line x1="150" y1="320" x2="210" y2="320" class="ln2 dashl"/></g>
+<g data-b="0">${arr(222,310,222,245,'normal','N',null,[250,252])}${arr(222,330,222,385,'peso','P',null,[248,382])}${arr(180,322,110,322,'roce','f',null,[96,342])}</g>`)}
+${N(760,460,430,'El palo empuja <b>hacia adelante y hacia abajo</b>.',0)}
+${Q(90,460,'N = m g + F sen 37° = 4 + 0,6 F',1,'s')}
+${Q(90,525,'W_{neto} = ΔK = 7,5 [J]',2,'s')}
+${Q(90,590,'F cos 37° (0,5) − 0,25 (4 + 0,6 F)(0,5) = 7,5',3,'xs')}
+${Q(90,645,'0,8 F − 1 − 0,15 F = 15  →  F ≈ 24,6 [N]',4,'xs box')}
+${N(760,580,430,'Si <i>F</i> apuntara hacia arriba: <i>N</i> = <i>mg</i> − <i>F</i> sen 37° y <i>F</i> ≈ 16,8 N.',4)}`,
+beats:[
+`Parte d: diagrama en la zona de lanzamiento. Peso, normal, roce, y la fuerza F del palo. El palo empuja hacia adelante y hacia abajo, como en la figura. Trabajan F, a favor del movimiento, y el roce, en contra.`,
+`Atento, porque aquí está la trampa: F empuja hacia abajo, así que aprieta el disco contra el piso. La normal ya no es m g. En vertical: N es m g más F seno de 37. Y el roce crece: es mu por, m g más F seno 37.`,
+`Parte e: el trabajo neto en la zona de lanzamiento es delta K: de cero a 7,5 joules. W neto es 7,5 joules.`,
+`Parte f: el trabajo de F más el trabajo del roce es 7,5. F coseno 37 por 0,5, menos 0,25 por, 4 más 0,6 F, por 0,5, igual a 7,5. Usamos coseno de 37 igual a 0,8 y seno de 37 igual a 0,6.`,
+`Dividimos todo por 0,5: 0,8 F menos 1 menos 0,15 F igual a 15. Agrupando: 0,65 F igual a 16. F es aproximadamente 24,6 newton. Si en tu figura la fuerza apuntara hacia arriba, la normal sería m g menos F seno 37, y te daría 16,8 newton. Por eso siempre mira bien el dibujo.`]
+});
+
+const P83=(extra)=>`${svg(`
+<g data-b="0"><line x1="130" y1="200" x2="330" y2="460" class="ln"/><line x1="330" y1="460" x2="760" y2="460" class="ln" style="stroke:var(--roce);stroke-width:4"/><line x1="760" y1="460" x2="940" y2="320" class="ln"/></g>
+${tx(545,488,'μ, L',0,'sm')}${dim(95,200,95,460,'H',0,72,330)}${dim(985,320,985,460,'h',0,1008,390)}
+${tx(118,180,'A',0,'lab')}${tx(330,488,'B',0,'lab')}${tx(760,488,'C',0,'lab')}${tx(955,300,'D',0,'lab')}
+${extra||''}`)}`;
+
+S({title:'Problema 3: la bolita (DCL y trabajos)',
+html:`${P83(`<g data-b="1">${arr(230,330,293,281,'normal','N',null,[312,270])}${arr(230,330,230,410,'peso','P',null,[205,412])}${tx(205,300,'1',null,'smacc')}</g>
+<g data-b="1" data-d=".2">${arr(545,445,545,380,'normal','N',null,[572,385])}${arr(545,445,545,520,'peso','P',null,[572,520])}${arr(520,450,455,450,'roce','f',null,[440,425])}${tx(545,345,'2',null,'smacc')}</g>
+<g data-b="1" data-d=".4">${arr(850,390,801,327,'normal','N',null,[785,312])}${arr(850,390,850,470,'peso','P',null,[876,470])}${tx(890,360,'3',null,'smacc')}</g>`)}
+${Q(90,555,'{{AB:}} W_P = m g H,   W_N = 0',2,'s')}
+${Q(90,610,'{{BC:}} W_f = − μ m g L,   W_P = W_N = 0',2,'s')}
+${Q(90,665,'{{CD:}} W_P = − m g h,   W_N = 0',2,'s')}`,
+beats:[
+`Problema 3. Una bolita de masa m se suelta desde una altura H, en el punto A. Baja por un tramo sin roce hasta B, cruza un tramo horizontal de largo L con roce mu hasta C, y sube por otro tramo sin roce hasta D, a una altura h.`,
+`Parte a: los diagramas. Posición 1, bajando: peso y normal, perpendicular a la pista. Posición 2, en el tramo horizontal: peso, normal y roce hacia atrás. Posición 3, subiendo: peso y normal. Solo hay roce en el tramo horizontal.`,
+`Parte b: el trabajo de cada fuerza por tramo. Tramo AB: el peso hace m g H y la normal cero. Tramo BC: el peso y la normal hacen cero, y el roce hace menos mu m g L. Tramo CD: el peso hace menos m g h, porque la bolita sube, y la normal cero.`]
+});
+
+S({title:'Problema 3: la bolita (números)',
+html:`${P83(`<g data-b="2">${cir(330,446,14,null,'ln')}${tx(330,410,'v máx',null,'smacc')}</g>`)}
+${Q(90,540,`H = ${fr('v_B^2','2g')} = ${fr('24,01','20')} = 1,20 [m]`,0,'s')}
+${Q(90,630,`L = ${fr('v_B^2 − v_C^2','2 μ g')} = ${fr('24,01 − 10,76','5')} = 2,65 [m]`,1,'s')}
+${Q(700,540,'v_D = 0,15 · 4,90 = 0,735 [m/s]',2,'s')}
+${Q(700,620,`h = ${fr('v_C^2 − v_D^2','2g')} = ${fr('10,76 − 0,54','20')} ≈ 0,511 [m]`,3,'s box')}`,
+beats:[
+`Parte c: masa 5 kilos, mu igual a 0,25, rapidez en B 4,90 metros por segundo y en C 3,28. Tramo AB con el teorema: m g H igual a un medio m v B al cuadrado. H es v B al cuadrado sobre 2 g: 24,01 dividido por 20. H es 1,20 metros.`,
+`Tramo BC: menos mu m g L igual a un medio m v C al cuadrado, menos un medio m v B al cuadrado. Se cancela m. Despejando, L es v B al cuadrado menos v C al cuadrado, sobre 2 mu g: 24,01 menos 10,76, dividido por 5. L es 2,65 metros.`,
+`Parte d: ¿cuál es la rapidez máxima en todo el recorrido? La bolita gana rapidez bajando hasta B, y desde ahí solo pierde: primero por el roce y después por la subida. Así que es máxima en B: 4,90. El 15 por ciento de eso: v D igual a 0,15 por 4,90, igual a 0,735 metros por segundo.`,
+`Tramo CD, sin roce: un medio m v C al cuadrado igual a m g h más un medio m v D al cuadrado. h es v C al cuadrado menos v D al cuadrado, sobre 2 g: 10,76 menos 0,54, dividido por 20. h es aproximadamente 0,511 metros, unos 51 centímetros.`]
+});
+
+const P84=`${svg(`
+${gnd(150,460,650,0)}
+${spr('sp84',285,650,285,470,0,8,18)}
+<g data-b="0"><line x1="170" y1="470" x2="470" y2="470" class="ln2 dashl" style="stroke:var(--acc)"/>${tx(480,470,'Y = 0',null,'smacc','start')}</g>
+${dim(180,230,180,470,'H = 1,5 m',0,120,350)}
+<g id="b84">${blk(-45,-60,90,60,'20 kg',0)}</g>`)}`;
+
+S({title:'Problema 4: objeto sobre un resorte',
+html:`${P84}
+${svg(`${dim(400,470,400,518,'δ',4,422,494)}`)}
+${N(570,170,660,'<i>m</i> = 20 kg · <i>k</i> = 8000 N/m · <b><i>g</i> = 10 m/s²</b>',0)}
+${Q(570,235,`v = ${rt('2 g H')} = ${rt('30')} ≈ 5,48 [m/s]`,1,'s')}
+${P(570,325,'Cae H + δ, no solo H','acc',2)}
+${Q(570,385,`m g (H + δ) = ${fr('1','2')} k δ^2  →  200 (1,5 + δ) = 4000 δ^2`,3,'xs')}
+${Q(570,455,'40 δ^2 − 2 δ − 3 = 0',4,'s')}
+${Q(570,520,`δ = ${fr(`2 + ${rt('484')}`,'80')} = ${fr('24','80')} = 0,30 [m]`,4,'s box')}`,
+beats:[
+`Problema 4, el último. Un objeto de 20 kilos se suelta desde una altura H igual a 1,5 metros sobre un resorte vertical de constante 8 mil newton por metro. Mientras cae, no hay roce. Aquí el enunciado dice explícitamente g igual a 10. Ponemos Y igual a cero en la parte de arriba del resorte.`,
+`Parte a: la rapidez al tocar el resorte. Hasta ese momento es caída libre: m g H igual a un medio m v al cuadrado. v es la raíz de 2 g H: raíz de 2 por 10 por 1,5, o sea raíz de 30. Unos 5,48 metros por segundo.`,
+`Parte b: la deformación máxima, delta. En ese instante la rapidez es cero. Ojo: el objeto no baja solo 1,5 metros. Baja 1,5 más delta, porque sigue bajando mientras comprime el resorte. Este es el error más común en este tipo de problema.`,
+`Pongo el nivel cero en el punto más bajo. Arriba: U g es m g por H más delta. Abajo: U e es un medio k delta al cuadrado. Sin roce: 200 por, 1,5 más delta, igual a 4 mil delta al cuadrado.`,
+`Ordenando: 4 mil delta al cuadrado menos 200 delta menos 300 igual a cero. Dividiendo por 100: 40 delta al cuadrado menos 2 delta menos 3 igual a cero. Fórmula: delta es 2 más la raíz de 4 más 480, sobre 80. La raíz de 484 es exactamente 22. Delta es 24 dividido por 80: 0,30 metros. 30 centímetros.`],
+on(j,r,m){const y=pick(j,{0:230,1:470,2:518});animv(r,'y',y,1.4,v=>{setT(r,'b84',285,v);setSpr(r,'sp84',285,650,285,Math.max(v,470),8,18)},m)}
+});
+
+S({title:'Problema 4: roce al subir',
+html:`${P84}
+${svg(`<g data-b="0"><line x1="330" y1="350" x2="470" y2="350" class="ln2 dashl"/>${tx(480,350,'0,75 m',null,'sm','start')}</g>`)}
+${N(570,170,640,'Al subir aparece roce. Solo llega a <b>0,5 <i>H</i></b> sobre <i>Y</i> = 0.',0)}
+${Q(570,250,`E_{abajo} = m g(−0,3) + ${fr('1','2')}(8000)(0,3)^2 = −60 + 360 = 300 [J]`,1,'xs')}
+${Q(570,330,'E_{arriba} = m g (0,75) = 150 [J]',1,'s')}
+${Q(570,410,'W_f = 150 − 300 = −150 [J]',2,'s box')}
+${Q(570,500,'{{chequeo:}} m g H = 20 · 10 · 1,5 = 300 [J]  ✓',2,'s')}`,
+beats:[
+`Parte c: al subir aparece roce, y el objeto solo llega hasta 0,5 H, o sea 0,75 metros sobre Y igual a cero. El roce actúa solo en la subida, así que usamos W roce igual a delta E entre el punto más bajo y la altura final.`,
+`Con Y igual a cero arriba del resorte. Abajo, el objeto está quieto 0,3 metros bajo cero: E es m g por menos 0,3, más un medio por 8 mil por 0,3 al cuadrado. Eso es menos 60 más 360: 300 joules. Arriba se detiene a 0,75 metros: E es m g por 0,75, igual a 150 joules.`,
+`W roce es 150 menos 300: menos 150 joules. Negativo, como debe ser. Y una verificación: 300 joules es exactamente la energía con la que partió, m g H, 20 por 10 por 1,5. Sin roce en la bajada, la energía se mantuvo hasta abajo. Todo cuadra.`],
+on(j,r,m){const y=j>=1?350:518;animv(r,'y',y,1.6,v=>{setT(r,'b84',285,v);setSpr(r,'sp84',285,650,285,Math.max(v,470),8,18)},m)}
+});
+
+/* ===================== CIERRE ===================== */
+CH('Resumen final','Todo el certamen','Capítulo final: la receta y los errores que más puntos cuestan. Guárdate esto.');
+
+S({title:'Receta: problemas de energía',
+html:`
+${P(90,178,'Para cualquier problema de energía','acc',0)}
+${LI(90,236,1,'<b>Marca los instantes:</b> donde parte, donde cambia la superficie, donde toca el resorte, donde se detiene o alcanza la altura máxima.',1)}
+${LI(90,326,2,'<b>Elige y = 0.</b> El punto más bajo suele ser lo más cómodo.',2)}
+${LI(90,392,3,'<b>En cada instante:</b> escribe <i>K</i>, <i>U</i><sub>g</sub> y <i>U</i><sub>e</sub>, y marca cuáles son cero. Barras si las piden.',3)}
+${LI(90,482,4,'<b>Entre instantes:</b> sin roce, <i>E</i><sub>i</sub> = <i>E</i><sub>f</sub>. Con roce, <i>E</i><sub>f</sub> − <i>E</i><sub>i</sub> = −<i>μ N d</i>.',4)}
+${LI(90,572,5,'<b>Despeja</b> y <b>chequea</b> que el resultado tenga sentido.',5)}`,
+beats:[
+`Para cerrar, la receta para cualquier problema de energía del certamen.`,
+`Uno: marca los instantes importantes. Donde parte, donde cambia el tipo de superficie, donde toca o deja el resorte, donde se detiene o alcanza la altura máxima.`,
+`Dos: elige tu nivel y igual a cero. El punto más bajo del problema suele ser lo más cómodo.`,
+`Tres: en cada instante escribe K, U g y U e, y anota cuáles son cero. Si te lo piden, dibuja las barras.`,
+`Cuatro: entre cada par de instantes pregúntate si hay roce o alguna fuerza externa. Si no hay: E inicial igual a E final. Si hay roce: E final menos E inicial igual a menos mu N d.`,
+`Cinco: despeja. Y seis, que siempre se olvida: chequea que el resultado tenga sentido físico.`]
+});
+
+S({title:'Errores que cuestan puntos',
+html:`
+${N(90,175,1100,'<b>Circular:</b> centro y radio → DCL con fuerzas reales → <i>ΣF</i> hacia el centro = <i>m v</i>²/<i>r</i> → otro eje <i>ΣF</i> = 0.',0)}
+${LI(90,262,'✕','<i>x</i> en Hooke y en <i>U</i><sub>e</sub> es la <b>deformación</b>, no el largo del resorte.',1)}
+${LI(90,318,'✕','Pasa <b>cm a m</b> y <b>g a kg</b> antes de calcular.',2)}
+${LI(90,374,'✕','Altura, compresión o estiramiento <b>máximo</b>: <i>v</i> = 0. Despegarse: <i>N</i> = 0.',3)}
+${LI(90,430,'✕','Resorte vertical: la rapidez máxima es donde <b><i>k x = m g</i></b>, no en el largo natural.',4)}
+${LI(90,486,'✕','El roce trabaja <b>siempre negativo</b>. <i>N = m g</i> solo en horizontal y sin otras fuerzas verticales.',5)}
+${LI(90,570,'✕','La fuerza centrípeta <b>no se dibuja</b>: la pone una fuerza real.',6)}`,
+beats:[
+`Y para circular: centro y radio, diagrama con fuerzas reales, en el eje hacia el centro la suma de fuerzas es m v al cuadrado sobre r, y en el otro eje la suma es cero.`,
+`Ahora, los errores que más puntos cuestan. Uno: en Hooke y en U e, la x es la deformación, no el largo del resorte.`,
+`Dos: pasa los centímetros a metros y los gramos a kilos antes de calcular.`,
+`Tres: altura máxima, compresión máxima y estiramiento máximo significan rapidez cero en ese instante. Y despegarse significa normal igual a cero.`,
+`Cuatro: con un resorte vertical, la rapidez máxima no está en el largo natural. Está donde k x es igual a m g.`,
+`Cinco: el roce siempre trabaja con signo negativo. Y la normal es m g solo en una superficie horizontal sin otras fuerzas verticales. En un plano es m g coseno theta, y si alguien empuja en diagonal, cambia.`,
+`Seis: la fuerza centrípeta no se dibuja en el diagrama de cuerpo libre. La pone una fuerza real.`]
+});
+
+S({noHdr:true,title:'Cierre',
+html:`
+<div class="hk" style="left:90px;top:230px" data-b="0">FIS111 · Certamen 2</div>
+<div class="hero" style="left:84px;top:270px;font-size:110px" data-b="0" data-d=".15">Listo.</div>
+${N(90,420,760,'Vuelve a los capítulos que te costaron, pausa antes de cada solución e intenta resolver cada problema solo. Mucho éxito.',0)}`,
+beats:[
+`Eso es todo. Si llegaste hasta aquí, ya viste todo lo que necesitas para el certamen. Vuelve a los capítulos que te costaron, pausa antes de cada solución, e intenta resolver cada problema tú solo antes de mirar. Mucho éxito.`]
+});
+</script>
+<script>
+(function(){
+const $=s=>document.querySelector(s);
+const stage=$('#stage'),frame=$('#frame'),player=$('#player'),bar=$('#bar'),fill=bar.querySelector('.fill'),knob=bar.querySelector('.knob'),tip=$('#tip');
+const big=$('#big'),bPlay=$('#bPlay'),icPlay=$('#icPlay'),bVoice=$('#bVoice'),bSpeed=$('#bSpeed'),bFs=$('#bFs'),ctl=$('#ctl'),cap=$('#cap');
+const KEY='fis111-c2-pos-v1';
+let BE=[],TOTAL=0,g=0,t=0,playing=false,speed=1,voice=false,vDone=true,cur=null,curRoot=null,started=false,dragging=false,vTimer=null,sayTok=null,lastSave=0;
+const SPEEDS=[.75,1,1.25,1.5,2];
+
+/* timeline */
+SC.forEach(s=>{s.start=TOTAL;s.beats.forEach((txt,j)=>{const w=txt.split(/\s+/).length;const d=Math.max(4.5,w*.37+1.6);BE.push({s:s.i,j,txt,d,st:TOTAL});TOTAL+=d});s.end=TOTAL});
+CHS.forEach(c=>c.start=c.scenes[0].start);
+const fmt=s=>{s=Math.max(0,Math.floor(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=String(s%60).padStart(2,'0');return h?`${h}:${String(m).padStart(2,'0')}:${x}`:`${m}:${x}`};
+$('#dur').textContent=`${CHS.length-1} capítulos · ${BE.length} pasos · ${fmt(TOTAL)}`;
+CHS.forEach(c=>{if(c.start>0){const k=document.createElement('div');k.className='tick';k.style.left=(c.start/TOTAL*100)+'%';bar.appendChild(k)}});
+const chBox=$('#chs');
+CHS.forEach(c=>{const b=document.createElement('button');b.innerHTML=`<span class="n">${String(c.i).padStart(2,'0')}<br>${fmt(c.start)}</span><span><span class="t">${c.title}</span><span class="s">${c.sub}</span></span>`;b.onclick=()=>{go(idxAt(c.start+.01),0);if(!started)play();player.scrollIntoView({behavior:'smooth',block:'start'})};c.btn=b;chBox.appendChild(b)});
+function idxAt(T){let lo=0,hi=BE.length-1;while(lo<hi){const m=(lo+hi+1)>>1;if(BE[m].st<=T)lo=m;else hi=m-1}return lo}
+
+/* scenes */
+function hdr(sc){return `<div class="hdr"><div class="tag">${sc.ch.sub} · ${sc.ch.title}</div><h2>${sc.title}</h2></div>`}
+function card(c){return `<div class="card"><div class="cnum" data-b="0">${String(c.i).padStart(2,'0')}</div><div class="csub" data-b="0" data-d=".15">${c.sub}</div><div class="cttl" data-b="0" data-d=".3">${c.title}</div>${svg(ln(146,520,1140,520,{b:0,d:.4},'ln','stroke:var(--acc);stroke-width:2'))}</div>`}
+function mount(sc){
+  const old=curRoot;if(old){old.classList.add('out');setTimeout(()=>old.remove(),1100)}
+  const r=document.createElement('div');r.className='scene pre';
+  r.innerHTML=sc.card?card(sc.ch):((sc.noHdr?'':hdr(sc))+sc.html);
+  stage.appendChild(r);r._j=-1;cur=sc;curRoot=r;r.getBoundingClientRect();
+  requestAnimationFrame(()=>r.classList.remove('pre'));
+}
+function apply(j,mnt){
+  const r=curRoot,sc=cur;let k=0;
+  r.querySelectorAll('[data-b]').forEach(el=>{const b=+el.dataset.b,want=b<=j,has=el.classList.contains('vis');
+    if(want&&!has){const d=(mnt?.35:.05)+(+el.dataset.d||0)+(b===j?Math.min(k++,8)*.12:0);el.style.transitionDelay=d.toFixed(2)+'s';el._p=true}
+    else if(!want){el._p=false;if(has){el.style.transitionDelay='0s';el.classList.remove('vis')}}});
+  r._j=j;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{r.querySelectorAll('[data-b]').forEach(el=>{if(el._p&&+el.dataset.b<=r._j){el.classList.add('vis');el._p=false}})}));
+  r.querySelectorAll('[data-x]').forEach(el=>el.classList.toggle('gone',j>=+el.dataset.x));
+  r.querySelectorAll('[data-hl]').forEach(el=>el.classList.toggle('hl',el.dataset.hl.split(',').map(Number).includes(j)));
+  if(sc.on){try{sc.on(j,r,mnt)}catch(e){console.error(e)}}
+}
+function go(i,tt=0,o={}){
+  i=Math.max(0,Math.min(BE.length-1,i));const b=BE[i],sc=SC[b.s];let m=false;
+  if(cur!==sc){mount(sc);m=true}
+  const same=!m&&i===g&&curRoot._j===b.j;
+  g=i;t=tt;if(!same)apply(b.j,m);
+  $('#capTag').textContent=sc.ch.title+(sc.card?'':' · '+sc.title);
+  $('#capTx').textContent=b.txt;
+  $('#chName').textContent=sc.ch.title;
+  CHS.forEach(c=>c.btn.classList.toggle('on',c===sc.ch));
+  if(playing&&voice&&o.speak!==false)say(b.txt);
+  ui();
+}
+
+/* voice */
+let esVoice=null;const hasTTS='speechSynthesis' in window;
+function pickVoice(){if(!hasTTS)return;const vs=speechSynthesis.getVoices();esVoice=vs.find(v=>/^es[-_](CL|419|MX|US|AR|CO)/i.test(v.lang))||vs.find(v=>/^es[-_]ES/i.test(v.lang))||vs.find(v=>/^es/i.test(v.lang))||null}
+if(hasTTS){pickVoice();try{speechSynthesis.addEventListener('voiceschanged',pickVoice)}catch(e){}}else{bVoice.disabled=true;bVoice.title='Tu navegador no tiene síntesis de voz'}
+function say(txt){
+  if(!hasTTS){vDone=true;return}
+  try{speechSynthesis.cancel()}catch(e){}
+  vDone=false;const tok={};sayTok=tok;
+  const parts=(txt.match(/[^.!?]+[.!?]*/g)||[txt]).map(p=>p.trim()).filter(Boolean);
+  parts.forEach((p,k)=>{const u=new SpeechSynthesisUtterance(p);u.lang=esVoice?esVoice.lang:'es-ES';if(esVoice)u.voice=esVoice;u.rate=Math.min(2,speed*1.05);
+    if(k===parts.length-1)u.onend=()=>{if(sayTok===tok)vDone=true};u.onerror=()=>{if(sayTok===tok)vDone=true};
+    try{speechSynthesis.speak(u)}catch(e){vDone=true}});
+  clearTimeout(vTimer);vTimer=setTimeout(()=>{if(sayTok===tok)vDone=true},(BE[g].d/speed)*1600+3000);
+}
+function hush(){if(hasTTS){sayTok=null;try{speechSynthesis.cancel()}catch(e){}}vDone=true}
+
+/* transport */
+function play(){if(!started){started=true;big.hidden=true;$('#resume').hidden=true}
+  if(g===BE.length-1&&t>=BE[g].d-.05)go(0,0,{speak:false});
+  playing=true;if(voice)say(BE[g].txt);ui()}
+function pause(){playing=false;hush();ui()}
+function next(){go(g+1,0)}
+function prev(){if(t>2.5)go(g,0);else go(g-1,0)}
+function ui(){icPlay.setAttribute('d',playing?'M6 5h4v14H6zM14 5h4v14h-4z':'M7 4.5v15l12-7.5z');bPlay.setAttribute('aria-label',playing?'Pausar':'Reproducir')}
+bPlay.onclick=()=>playing?pause():play();big.onclick=play;
+$('#bNext').onclick=next;$('#bPrev').onclick=prev;
+bSpeed.onclick=()=>{speed=SPEEDS[(SPEEDS.indexOf(speed)+1)%SPEEDS.length];bSpeed.textContent=speed+'×';if(playing&&voice)say(BE[g].txt)};
+bVoice.onclick=()=>{voice=!voice;bVoice.setAttribute('aria-pressed',voice);bVoice.textContent='Voz: '+(voice?'sí':'no');if(voice){pickVoice();if(playing)say(BE[g].txt)}else hush()};
+bFs.onclick=()=>{if(document.fullscreenElement){document.exitFullscreen&&document.exitFullscreen().catch(()=>{})}else if(player.requestFullscreen){player.requestFullscreen().catch(()=>{})}};
+document.addEventListener('fullscreenchange',()=>setTimeout(fit,50));
+document.addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input,textarea'))return;
+  if(e.code==='Space'||e.key==='k'){e.preventDefault();playing?pause():play()}
+  else if(e.key==='ArrowRight'){e.preventDefault();next()}
+  else if(e.key==='ArrowLeft'){e.preventDefault();prev()}
+  else if(e.key==='f'||e.key==='F'){bFs.click()}});
+
+/* seek bar */
+function TatX(x){const r=bar.getBoundingClientRect();return Math.max(0,Math.min(1,(x-r.left)/r.width))*TOTAL}
+function seekT(T){const i=idxAt(T);go(i,Math.min(T-BE[i].st,BE[i].d-.05),{speak:false})}
+bar.addEventListener('pointerdown',e=>{dragging=true;try{bar.setPointerCapture(e.pointerId)}catch(_){};seekT(TatX(e.clientX))});
+bar.addEventListener('pointermove',e=>{const T=TatX(e.clientX);if(dragging)seekT(T);let c=CHS[0];CHS.forEach(h=>{if(h.start<=T)c=h});tip.hidden=false;tip.textContent=fmt(T)+' · '+c.title;const r=bar.getBoundingClientRect();tip.style.left=Math.max(70,Math.min(r.width-70,e.clientX-r.left))+'px'});
+bar.addEventListener('pointerup',()=>{if(dragging){dragging=false;if(playing&&voice)say(BE[g].txt)}});
+bar.addEventListener('pointerleave',()=>{tip.hidden=true});
+
+/* resume */
+let saved=0;try{saved=+localStorage.getItem(KEY)||0}catch(e){}
+if(saved>20&&saved<TOTAL-10){$('#resume').hidden=false;$('#bRes').textContent='Continuar en '+fmt(saved);
+  $('#bRes').onclick=()=>{seekT(saved);play()};$('#bRes0').onclick=()=>{seekT(0);play()}}
+
+/* fit */
+function fit(){const fs=document.fullscreenElement===player;
+  if(fs){const W=window.innerWidth,H=window.innerHeight-ctl.offsetHeight-cap.offsetHeight;frame.style.width=Math.min(W,H*16/9)+'px'}else frame.style.width='';
+  stage.style.transform=`scale(${frame.clientWidth/1280})`}
+try{new ResizeObserver(fit).observe(frame)}catch(e){window.addEventListener('resize',fit)}
+fit();
+
+/* loop */
+let last=performance.now();
+function loop(now){const dt=Math.min(.1,(now-last)/1000);last=now;
+  if(playing&&!dragging){const b=BE[g];t+=dt*speed;
+    if(voice){if(vDone&&t>=1.2){if(g<BE.length-1)go(g+1,0);else pause()}else if(t>b.d)t=b.d-.001}
+    else if(t>=b.d){if(g<BE.length-1)go(g+1,t-b.d);else{t=b.d;pause()}}
+    if(now-lastSave>2500){lastSave=now;try{localStorage.setItem(KEY,String(BE[g].st+t))}catch(e){}}}
+  const b=BE[g],sc=SC[b.s];
+  if(sc.loop&&curRoot&&cur===sc){try{sc.loop(b.st-sc.start+t,curRoot,b.j,t)}catch(e){}}
+  const T=b.st+Math.min(t,b.d),p=T/TOTAL*100;fill.style.width=p+'%';knob.style.left=p+'%';
+  bar.setAttribute('aria-valuenow',Math.round(T));bar.setAttribute('aria-valuemax',Math.round(TOTAL));
+  $('#time').textContent=fmt(T)+' / '+fmt(TOTAL);
+  requestAnimationFrame(loop)}
+go(0,0,{speak:false});requestAnimationFrame(loop);
+})();
+</script>
+
+</body></html>
