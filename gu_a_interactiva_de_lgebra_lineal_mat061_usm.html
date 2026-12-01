@@ -1,0 +1,2868 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MAT061 • Álgebra Lineal Interactiva (USM)</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <!-- KaTeX CSS & JS -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            lavender: {
+              50: '#f5f3ff',
+              100: '#ede9fe',
+              200: '#ddd6fe',
+              300: '#c4b5fd',
+              400: '#a78bfa',
+              500: '#8b5cf6',
+              600: '#7c3aed',
+              700: '#6d28d9',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #1e293b;
+    }
+
+    /* Scrollbar limpio y sutil */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    /* Ajustes KaTeX */
+    .katex-display {
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 0.5rem 0;
+      margin: 0.5rem 0;
+    }
+    .katex {
+      font-size: 1.04em;
+    }
+
+    /* Animaciones suaves */
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-content {
+      animation: fadeSlideUp 0.28s ease-out forwards;
+    }
+
+    /* Inputs numéricos limpios */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col lg:flex-row overflow-x-hidden">
+
+  <!-- Mobile Top Header -->
+  <header class="lg:hidden sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200 px-4 py-3 flex items-center justify-between">
+    <div class="flex items-center gap-2.5">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-lavender-500 to-indigo-500 text-white flex items-center justify-center font-bold shadow-sm">
+        M61
+      </div>
+      <div>
+        <h1 class="font-bold text-slate-800 text-sm leading-tight">Álgebra Lineal MAT061</h1>
+        <p class="text-[11px] text-slate-500">Guía Interactiva USM • Clases 9–25</p>
+      </div>
+    </div>
+    <button id="mobileMenuBtn" class="p-2.5 rounded-xl bg-lavender-50 text-lavender-700 hover:bg-lavender-100 transition" aria-label="Abrir menú">
+      <i data-lucide="menu" class="w-5 h-5"></i>
+    </button>
+  </header>
+
+  <!-- Sidebar Overlay (Mobile) -->
+  <div id="sidebarOverlay" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-40 hidden lg:hidden"></div>
+
+  <!-- Sidebar Navigation -->
+  <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-50 h-screen w-80 bg-white border-r border-slate-200/90 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-in-out shrink-0">
+    <!-- Brand Header -->
+    <div class="p-5 border-b border-slate-100">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-lavender-500 via-purple-500 to-indigo-500 text-white flex items-center justify-center font-extrabold text-sm shadow-md shadow-lavender-200">
+            MAT<br>061
+          </div>
+          <div>
+            <span class="inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-lavender-100 text-lavender-700">
+              USM • Depto. Matemática
+            </span>
+            <h1 class="font-bold text-slate-800 text-base mt-0.5">Álgebra Lineal</h1>
+          </div>
+        </div>
+        <button id="closeSidebarBtn" class="lg:hidden p-2 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="mt-4 bg-slate-50 p-3 rounded-xl border border-slate-100">
+        <div class="flex items-center justify-between text-xs mb-1.5">
+          <span class="font-medium text-slate-600">Progreso de estudio</span>
+          <span id="progressText" class="font-bold text-lavender-600">0 / 17 clases</span>
+        </div>
+        <div class="w-full h-2 bg-slate-200/80 rounded-full overflow-hidden">
+          <div id="progressBar" class="h-full bg-gradient-to-r from-lavender-500 to-indigo-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Search Input -->
+      <div class="mt-3 relative">
+        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+        <input
+          type="text"
+          id="searchInput"
+          placeholder="Buscar tema, teorema o clase..."
+          class="w-full pl-9 pr-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-lavender-400 focus:bg-white transition"
+        />
+      </div>
+    </div>
+
+    <!-- Navigation List -->
+    <nav id="navContainer" class="flex-1 overflow-y-auto p-3 space-y-4">
+      <!-- Populated dynamically via JS -->
+    </nav>
+
+    <!-- Footer Reset Progress -->
+    <div class="p-3 border-t border-slate-100 bg-slate-50/70 flex items-center justify-between text-[11px] text-slate-500">
+      <span>Ex Umbra In Solem</span>
+      <button id="resetProgressBtn" class="text-slate-400 hover:text-rose-500 transition underline">
+        Reiniciar progreso
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 min-w-0 flex flex-col">
+    <!-- Top Desktop Context Bar -->
+    <div class="hidden lg:flex items-center justify-between px-8 py-3.5 bg-white/80 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-20">
+      <div class="flex items-center gap-2 text-xs text-slate-500">
+        <span id="breadcrumbUnit" class="font-medium text-lavender-600 bg-lavender-50 px-2.5 py-1 rounded-lg">Unidad 1</span>
+        <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+        <span id="breadcrumbClass" class="font-semibold text-slate-700">Clase 9: Regla de Cramer</span>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="prevClassBtn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 disabled:opacity-40 disabled:pointer-events-none transition">
+          <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+          Anterior
+        </button>
+        <button id="markCompleteBtn" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-lavender-50 text-lavender-700 border border-lavender-200 hover:bg-lavender-100 transition">
+          <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
+          <span>Marcar como estudiada</span>
+        </button>
+        <button id="nextClassBtn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-800 text-white hover:bg-slate-700 disabled:opacity-40 disabled:pointer-events-none transition">
+          Siguiente
+          <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Main Dynamic Content Container -->
+    <div id="lessonContainer" class="max-w-5xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-8 space-y-6 animate-content">
+      <!-- Populated dynamically via JS -->
+    </div>
+
+    <!-- Bottom Mobile Navigation Bar -->
+    <div class="lg:hidden mt-auto border-t border-slate-200 bg-white p-4 flex items-center justify-between gap-2">
+      <button id="prevClassBtnMobile" class="flex-1 py-2.5 px-3 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 flex items-center justify-center gap-1 disabled:opacity-40">
+        <i data-lucide="arrow-left" class="w-4 h-4"></i> Anterior
+      </button>
+      <button id="markCompleteBtnMobile" class="flex-1 py-2.5 px-3 rounded-xl text-xs font-semibold bg-lavender-600 text-white flex items-center justify-center gap-1">
+        <i data-lucide="check" class="w-4 h-4"></i> Completar
+      </button>
+      <button id="nextClassBtnMobile" class="flex-1 py-2.5 px-3 rounded-xl text-xs font-semibold bg-slate-800 text-white flex items-center justify-center gap-1 disabled:opacity-40">
+        Siguiente <i data-lucide="arrow-right" class="w-4 h-4"></i>
+      </button>
+    </div>
+  </main>
+
+  <script>
+    // =========================================================================
+    // BASE DE DATOS DE CONTENIDOS (CLASES 9 A 25 - MAT061 USM)
+    // =========================================================================
+    const UNITS = [
+      {
+        id: 'u1',
+        title: 'Unidad 1: Sistemas y Geometría Vectorial',
+        badgeColor: 'bg-sky-100 text-sky-700',
+        classes: [9, 10, 11, 12, 13]
+      },
+      {
+        id: 'u2',
+        title: 'Unidad 2: Espacios Vectoriales y Bases',
+        badgeColor: 'bg-lavender-100 text-lavender-700',
+        classes: [14, 15, 16, 17, 18, 19, 20]
+      },
+      {
+        id: 'u3',
+        title: 'Unidad 3: Transformaciones Lineales',
+        badgeColor: 'bg-emerald-100 text-emerald-700',
+        classes: [21, 22]
+      },
+      {
+        id: 'u4',
+        title: 'Unidad 4: Valores Propios y Diagonalización',
+        badgeColor: 'bg-amber-100 text-amber-700',
+        classes: [23, 24, 25]
+      }
+    ];
+
+    const LESSONS = {
+      9: {
+        num: 9,
+        unit: 'Unidad 1: Sistemas y Geometría Vectorial',
+        title: 'Regla de Cramer',
+        subtitle: 'Resolución de sistemas lineales cuadrados mediante determinantes.',
+        tags: ['Determinantes', 'Sistemas AX=B', 'Matriz Adjunta'],
+        theory: `
+          <div class="space-y-4">
+            <div class="p-4 rounded-2xl bg-lavender-50/70 border border-lavender-200/80">
+              <h4 class="font-bold text-lavender-900 text-sm mb-1.5 flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded-md bg-lavender-200 text-lavender-800 text-xs">Teorema</span>
+                Regla de Cramer
+              </h4>
+              <p class="text-sm text-slate-700 leading-relaxed">
+                Sea $AX = B$ un sistema lineal cuadrado de $n$ ecuaciones con $n$ incógnitas, donde $A \\in M_{n\\times n}(\\mathbb{R})$, $X = (x_1, \\dots, x_n)^T$ y $B = (b_1, \\dots, b_n)^T$.
+                Si $\\det(A) \\neq 0$, entonces el sistema posee una <strong>única solución</strong> dada por:
+              </p>
+              <div class="bg-white rounded-xl p-3 my-2.5 border border-lavender-100 text-center">
+                $$x_1 = \\frac{|A_1|}{|A|}, \\quad x_2 = \\frac{|A_2|}{|A|}, \\quad \\dots, \\quad x_n = \\frac{|A_n|}{|A|}$$
+              </div>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                Donde $A_i$ es la matriz obtenida a partir de $A$ al <strong>reemplazar su $i$-ésima columna</strong> por el vector columna $B$.
+              </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                <p class="font-semibold text-slate-800 mb-1">Fundamento Matricial</p>
+                <p class="text-xs text-slate-600 leading-relaxed">
+                  Como $\\det(A) \\neq 0$, existe $A^{-1} = \\frac{1}{\\det(A)}\\operatorname{adj}(A)$. Luego $X = A^{-1}B = \\frac{1}{|A|}\\operatorname{adj}(A)B$, cuya $i$-ésima entrada coincide exactamente con el desarrollo de Laplace de $|A_i|$ por la columna $i$.
+                </p>
+              </div>
+              <div class="p-3.5 rounded-xl bg-amber-50/60 border border-amber-200/70">
+                <p class="font-semibold text-amber-900 mb-1">¿Qué pasa si $\\det(A) = 0$?</p>
+                <p class="text-xs text-amber-800 leading-relaxed">
+                  La Regla de Cramer <strong>no es aplicable</strong> (división por cero). En ese caso el sistema puede tener infinitas soluciones o ser inconsistente (sin solución), debiendo analizarse mediante Gauss-Jordan.
+                </p>
+              </div>
+            </div>
+          </div>
+        `,
+        example: `
+          <p class="text-sm text-slate-700 mb-3">
+            <strong>Problema (Apuntes MAT061):</strong> Resuelva el sistema lineal usando la Regla de Cramer:
+            $$\\begin{pmatrix} -2 & 3 & -1 \\\\ 1 & 2 & -1 \\\\ -2 & -1 & 1 \\end{pmatrix} \\begin{pmatrix} x_1 \\\\ x_2 \\\\ x_3 \\end{pmatrix} = \\begin{pmatrix} 1 \\\\ 4 \\\\ -3 \\end{pmatrix}$$
+          </p>
+          <div class="space-y-2.5 text-xs sm:text-sm text-slate-700 bg-slate-50 p-4 rounded-2xl border border-slate-200/70">
+            <p><strong>Paso 1:</strong> Calculamos el determinante de la matriz de coeficientes $A$:</p>
+            <p>$$|A| = \\begin{vmatrix} -2 & 3 & -1 \\\\ 1 & 2 & -1 \\\\ -2 & -1 & 1 \\end{vmatrix} = -2(2 - 1) - 3(1 - 2) - 1(-1 + 4) = -2 + 3 - 3 = -2 \\neq 0$$</p>
+            <p><strong>Paso 2:</strong> Reemplazamos cada columna por $B = (1, 4, -3)^T$ y calculamos $|A_i|$:</p>
+            <p>$$|A_1| = \\begin{vmatrix} 1 & 3 & -1 \\\\ 4 & 2 & -1 \\\\ -3 & -1 & 1 \\end{vmatrix} = -4, \\quad |A_2| = \\begin{vmatrix} -2 & 1 & -1 \\\\ 1 & 4 & -1 \\\\ -2 & -3 & 1 \\end{vmatrix} = -6, \\quad |A_3| = \\begin{vmatrix} -2 & 3 & 1 \\\\ 1 & 2 & 4 \\\\ -2 & -1 & -3 \\end{vmatrix} = -8$$</p>
+            <p><strong>Paso 3:</strong> Dividimos cada determinante por $|A| = -2$:</p>
+            <p>$$x_1 = \\frac{-4}{-2} = 2, \\quad x_2 = \\frac{-6}{-2} = 3, \\quad x_3 = \\frac{-8}{-2} = 4 \\implies S = \\{(2, 3, 4)\\}$$</p>
+          </div>
+        `,
+        interactiveTitle: 'Calculadora Paso a Paso: Regla de Cramer (2×2 y 3×3)',
+        interactiveHTML: `
+          <div class="space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="inline-flex rounded-xl bg-slate-100 p-1">
+                <button id="cramerSize2" onclick="setCramerSize(2)" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-lavender-700 shadow-xs transition">Sistema 2×2</button>
+                <button id="cramerSize3" onclick="setCramerSize(3)" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">Sistema 3×3</button>
+              </div>
+              <button onclick="loadCramerExample()" class="text-xs font-medium text-lavender-600 hover:text-lavender-800 bg-lavender-50 px-3 py-1.5 rounded-xl border border-lavender-200 transition">
+                Cargar ejemplo USM
+              </button>
+            </div>
+            <div id="cramerInputs" class="overflow-x-auto"></div>
+            <button onclick="solveCramer()" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-lavender-600 hover:bg-lavender-700 text-white text-xs font-semibold shadow-sm transition">
+              Resolver mediante Cramer
+            </button>
+            <div id="cramerOutput" class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-sm"></div>
+          </div>
+        `,
+        initInteractive: () => {
+          window.cramerDim = 3;
+          window.setCramerSize = (n) => {
+            window.cramerDim = n;
+            document.getElementById('cramerSize2').className = n === 2
+              ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-lavender-700 shadow-xs transition'
+              : 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition';
+            document.getElementById('cramerSize3').className = n === 3
+              ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-lavender-700 shadow-xs transition'
+              : 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition';
+            renderCramerGrid();
+            solveCramer();
+          };
+          window.loadCramerExample = () => {
+            if (window.cramerDim === 2) {
+              const vals = [[5, 2, -1], [6, 4, -6]];
+              vals.forEach((row, r) => row.forEach((v, c) => {
+                const el = document.getElementById(`cr_${r}_${c}`);
+                if (el) el.value = v;
+              }));
+            } else {
+              const vals = [[-2, 3, -1, 1], [1, 2, -1, 4], [-2, -1, 1, -3]];
+              vals.forEach((row, r) => row.forEach((v, c) => {
+                const el = document.getElementById(`cr_${r}_${c}`);
+                if (el) el.value = v;
+              }));
+            }
+            solveCramer();
+          };
+          window.renderCramerGrid = () => {
+            const n = window.cramerDim;
+            const defaults = n === 2
+              ? [[5, 2, -1], [6, 4, -6]]
+              : [[-2, 3, -1, 1], [1, 2, -1, 4], [-2, -1, 1, -3]];
+            const vars = ['x₁', 'x₂', 'x₃'];
+            let html = '<div class="inline-block min-w-full space-y-2">';
+            for (let r = 0; r < n; r++) {
+              html += '<div class="flex items-center gap-2">';
+              for (let c = 0; c < n; c++) {
+                html += `
+                  <input id="cr_${r}_${c}" type="number" step="any" value="${defaults[r][c]}"
+                    class="w-16 sm:w-20 px-2.5 py-2 text-center font-mono text-xs bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-lavender-400 focus:outline-none" />
+                  <span class="text-xs font-semibold text-slate-600">${vars[c]} ${c < n - 1 ? '+' : '='}</span>
+                `;
+              }
+              html += `
+                <input id="cr_${r}_${n}" type="number" step="any" value="${defaults[r][n]}"
+                  class="w-16 sm:w-20 px-2.5 py-2 text-center font-mono text-xs bg-lavender-50 border border-lavender-300 text-lavender-900 font-semibold rounded-xl focus:ring-2 focus:ring-lavender-400 focus:outline-none" />
+              </div>`;
+            }
+            html += '</div>';
+            document.getElementById('cramerInputs').innerHTML = html;
+          };
+          window.det2 = (m) => m[0][0] * m[1][1] - m[0][1] * m[1][0];
+          window.det3 = (m) =>
+            m[0][0] * (m[1][1] * m[2][2] - m[1][2] * m[2][1]) -
+            m[0][1] * (m[1][0] * m[2][2] - m[1][2] * m[2][0]) +
+            m[0][2] * (m[1][0] * m[2][1] - m[1][1] * m[2][0]);
+
+          window.solveCramer = () => {
+            const n = window.cramerDim;
+            const A = [], B = [];
+            for (let r = 0; r < n; r++) {
+              const row = [];
+              for (let c = 0; c < n; c++) {
+                row.push(parseFloat(document.getElementById(`cr_${r}_${c}`).value) || 0);
+              }
+              A.push(row);
+              B.push(parseFloat(document.getElementById(`cr_${r}_${n}`).value) || 0);
+            }
+            const detFn = n === 2 ? window.det2 : window.det3;
+            const dA = detFn(A);
+            const out = document.getElementById('cramerOutput');
+
+            if (Math.abs(dA) < 1e-9) {
+              out.innerHTML = `
+                <div class="text-rose-700 font-semibold">⚠️ Determinante nulo: $|A| = 0$</div>
+                <p class="text-xs text-slate-600 mt-1">La Regla de Cramer no se puede aplicar porque la matriz $A$ no es invertible. El sistema tiene infinitas soluciones o es incompatible.</p>
+              `;
+              renderMathInElement(out, { delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}] });
+              return;
+            }
+
+            const dets = [];
+            const sol = [];
+            for (let col = 0; col < n; col++) {
+              const Ai = A.map((row, r) => row.map((val, c) => (c === col ? B[r] : val)));
+              const dAi = detFn(Ai);
+              dets.push(dAi);
+              sol.push(dAi / dA);
+            }
+
+            let html = `<div class="space-y-2">
+              <div class="flex flex-wrap gap-2 items-center">
+                <span class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 font-mono text-xs"><strong>|A|</strong> = ${fmt(dA)}</span>
+                ${dets.map((d, i) => `<span class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 font-mono text-xs"><strong>|A<sub>${i + 1}</sub>|</strong> = ${fmt(d)}</span>`).join('')}
+              </div>
+              <div class="pt-2 border-t border-slate-200 flex flex-wrap gap-3">
+                ${sol.map((x, i) => `
+                  <div class="px-3.5 py-2 rounded-xl bg-lavender-100/80 text-lavender-900 font-mono text-xs font-bold">
+                    x<sub>${i + 1}</sub> = ${fmt(dets[i])} / ${fmt(dA)} = ${fmt(x)}
+                  </div>
+                `).join('')}
+              </div>
+            </div>`;
+            out.innerHTML = html;
+          };
+          renderCramerGrid();
+          solveCramer();
+        },
+        quiz: [
+          {
+            q: '¿Cuál es la condición indispensable para poder aplicar la Regla de Cramer a un sistema cuadrado $AX = B$?',
+            options: [
+              'Que el vector $B$ sea distinto del vector nulo.',
+              'Que $\\det(A) \\neq 0$ (la matriz $A$ sea invertible).',
+              'Que la matriz $A$ sea simétrica.'
+            ],
+            answer: 1,
+            explanation: 'La Regla de Cramer divide por $|A| = \\det(A)$, por lo que requiere $|A| \\neq 0$, lo que garantiza existencia y unicidad de la solución.'
+          },
+          {
+            q: 'En un sistema $3\\times 3$, si $|A| = -5$, $|A_1| = 10$, $|A_2| = 0$ y $|A_3| = -15$, ¿cuál es el valor de $x_3$?',
+            options: ['$-3$', '$3$', '$1/3$'],
+            answer: 1,
+            explanation: '$x_3 = \\frac{|A_3|}{|A|} = \\frac{-15}{-5} = 3$.'
+          }
+        ]
+      },
+
+      10: {
+        num: 10,
+        unit: 'Unidad 1: Sistemas y Geometría Vectorial',
+        title: 'Vectores en $\\mathbb{R}^n$: Producto Interno y Norma',
+        subtitle: 'Álgebra vectorial, producto punto euclidiano, magnitud, distancia y desigualdades fundamentales.',
+        tags: ['Producto Punto', 'Norma Euclidiana', 'Cauchy-Schwarz'],
+        theory: `
+          <div class="space-y-4">
+            <div class="p-4 rounded-2xl bg-sky-50/70 border border-sky-200/80">
+              <h4 class="font-bold text-sky-900 text-sm mb-2">Producto Interno (Punto) y Norma en $\\mathbb{R}^n$</h4>
+              <p class="text-sm text-slate-700 leading-relaxed">
+                Dados $\\vec{v} = (v_1, \\dots, v_n)$ y $\\vec{w} = (w_1, \\dots, w_n)$ en $\\mathbb{R}^n$, se definen:
+              </p>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3 my-2.5">
+                <div class="bg-white p-3 rounded-xl border border-sky-100 text-center">
+                  <span class="text-[11px] font-semibold text-sky-700 uppercase">Producto Interno</span>
+                  $$\\vec{v} \\cdot \\vec{w} = \\langle \\vec{v}, \\vec{w} \\rangle = \\sum_{i=1}^n v_i w_i$$
+                </div>
+                <div class="bg-white p-3 rounded-xl border border-sky-100 text-center">
+                  <span class="text-[11px] font-semibold text-sky-700 uppercase">Norma y Distancia</span>
+                  $$\\|\\vec{v}\\| = \\sqrt{\\vec{v} \\cdot \\vec{v}} = \\sqrt{\\sum_{i=1}^n v_i^2}, \\quad d(\\vec{v},\\vec{w}) = \\|\\vec{v} - \\vec{w}\\|$$
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div class="p-3.5 rounded-xl bg-white border border-slate-200">
+                <p class="font-semibold text-slate-800 text-xs uppercase tracking-wide mb-1">Desigualdad de Cauchy-Schwarz</p>
+                <p class="text-sm text-slate-700">$$|\\vec{v} \\cdot \\vec{w}| \\le \\|\\vec{v}\\| \\|\\vec{w}\\|$$</p>
+                <p class="text-xs text-slate-500 mt-1">La igualdad se cumple si y solo si $\\vec{v}$ y $\\vec{w}$ son linealmente dependientes (colineales).</p>
+              </div>
+              <div class="p-3.5 rounded-xl bg-white border border-slate-200">
+                <p class="font-semibold text-slate-800 text-xs uppercase tracking-wide mb-1">Desigualdad Triangular & Identidad del Paralelogramo</p>
+                <p class="text-sm text-slate-700">$$\\|\\vec{v} + \\vec{w}\\| \\le \\|\\vec{v}\\| + \\|\\vec{w}\\|$$</p>
+                <p class="text-xs text-slate-500 mt-1">Además: $\\|\\vec{u}+\\vec{v}\\|^2 + \\|\\vec{u}-\\vec{v}\\|^2 = 2(\\|\\vec{u}\\|^2 + \\|\\vec{v}\\|^2)$.</p>
+              </div>
+            </div>
+          </div>
+        `,
+        example: `
+          <p class="text-sm text-slate-700 mb-3">
+            <strong>Problema (Apuntes MAT061):</strong> Sean $\\vec{a}_1, \\vec{a}_2$ dos vectores unitarios tales que $\\|\\vec{a}_1 + \\vec{a}_2\\| = \\sqrt{3}$. Calcule $(2\\vec{a}_1 - 5\\vec{a}_2) \\cdot (3\\vec{a}_1 + \\vec{a}_2)$.
+          </p>
+          <div class="space-y-2 text-xs sm:text-sm text-slate-700 bg-slate-50 p-4 rounded-2xl border border-slate-200/70">
+            <p><strong>Paso 1:</strong> Expandimos usando bilinealidad y que $\\|\\vec{a}_1\\| = \\|\\vec{a}_2\\| = 1$:</p>
+            <p>$$(2\\vec{a}_1 - 5\\vec{a}_2)\\cdot(3\\vec{a}_1 + \\vec{a}_2) = 6\\|\\vec{a}_1\\|^2 - 13(\\vec{a}_1\\cdot\\vec{a}_2) - 5\\|\\vec{a}_2\\|^2 = 1 - 13(\\vec{a}_1\\cdot\\vec{a}_2)$$</p>
+            <p><strong>Paso 2:</strong> Usamos el dato $\\|\\vec{a}_1 + \\vec{a}_2\\|^2 = 3$:</p>
+            <p>$$(\\|\\vec{a}_1\\|^2 + 2(\\vec{a}_1\\cdot\\vec{a}_2) + \\|\\vec{a}_2\\|^2) = 3 \\implies 2 + 2(\\vec{a}_1\\cdot\\vec{a}_2) = 3 \\implies \\vec{a}_1\\cdot\\vec{a}_2 = \\frac{1}{2}$$</p>
+            <p><strong>Paso 3:</strong> Sustituimos: $1 - 13\\left(\\frac{1}{2}\\right) = -\\frac{11}{2}$.</p>
+          </div>
+        `,
+        interactiveTitle: 'Laboratorio de Producto Interno, Norma y Cauchy-Schwarz en ℝⁿ',
+        interactiveHTML: `
+          <div class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Vector $\\vec{v}$ (separado por comas)</label>
+                <input id="vec10_u" type="text" value="3, -4, 0, 5" oninput="calcVec10()" class="w-full px-3 py-2 font-mono text-xs bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-lavender-400 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Vector $\\vec{w}$ (misma dimensión $n$)</label>
+                <input id="vec10_v" type="text" value="1, 2, -2, 1" oninput="calcVec10()" class="w-full px-3 py-2 font-mono text-xs bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-lavender-400 focus:outline-none" />
+              </div>
+            </div>
+            <div id="outVec10" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+          </div>
+        `,
+        initInteractive: () => {
+          window.calcVec10 = () => {
+            const u = parseVec(document.getElementById('vec10_u').value);
+            const v = parseVec(document.getElementById('vec10_v').value);
+            const out = document.getElementById('outVec10');
+            if (!u.length || u.length !== v.length) {
+              out.innerHTML = `<div class="col-span-full text-xs text-rose-600 font-medium p-3 bg-rose-50 rounded-xl">Ingresa dos vectores válidos de la misma dimensión $n$.</div>`;
+              return;
+            }
+            const dot = u.reduce((acc, x, i) => acc + x * v[i], 0);
+            const nu = Math.hypot(...u);
+            const nv = Math.hypot(...v);
+            const dist = Math.hypot(...u.map((x, i) => x - v[i]));
+            const sumNorm = Math.hypot(...u.map((x, i) => x + v[i]));
+            const unitU = nu > 0 ? u.map(x => fmt(x / nu)).join(', ') : '0';
+
+            out.innerHTML = `
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                <div class="text-[11px] text-slate-500 font-semibold">Producto Punto $\\vec{v}\\cdot\\vec{w}$</div>
+                <div class="text-lg font-bold font-mono text-lavender-700 mt-0.5">${fmt(dot)}</div>
+              </div>
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                <div class="text-[11px] text-slate-500 font-semibold">Normas $\\|\\vec{v}\\|$ y $\\|\\vec{w}\\|$</div>
+                <div class="text-sm font-bold font-mono text-slate-800 mt-1">$\\|\\vec{v}\\| = ${fmt(nu)}$ <br> $\\|\\vec{w}\\| = ${fmt(nv)}$</div>
+              </div>
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                <div class="text-[11px] text-slate-500 font-semibold">Distancia $d(\\vec{v},\\vec{w})$</div>
+                <div class="text-lg font-bold font-mono text-sky-700 mt-0.5">${fmt(dist)}</div>
+              </div>
+              <div class="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200">
+                <div class="text-[11px] text-emerald-800 font-semibold">Cauchy-Schwarz</div>
+                <div class="text-xs font-mono text-emerald-900 mt-1">$|${fmt(dot)}| = ${fmt(Math.abs(dot))} \\le ${fmt(nu * nv)}$ ✓</div>
+              </div>
+              <div class="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200">
+                <div class="text-[11px] text-amber-800 font-semibold">Desigualdad Triangular</div>
+                <div class="text-xs font-mono text-amber-900 mt-1">$${fmt(sumNorm)} \\le ${fmt(nu + nv)}$ ✓</div>
+              </div>
+              <div class="p-3.5 rounded-xl bg-lavender-50/70 border border-lavender-200">
+                <div class="text-[11px] text-lavender-800 font-semibold">Vector Unitario $\\hat{v} = \\vec{v}/\\|\\vec{v}\\|$</div>
+                <div class="text-xs font-mono text-lavender-900 mt-1 truncate" title="(${unitU})">(${unitU})</div>
+              </div>
+            `;
+            renderMathInElement(out, { delimiters: [{left: '$', right: '$', display: false}] });
+          };
+          calcVec10();
+        },
+        quiz: [
+          {
+            q: 'Si un paralelogramo tiene lados de longitudes $5$ y $10$, y su diagonal mayor mide $13$, ¿cuánto mide su diagonal menor?',
+            options: ['$8$', '$9$', '$\\sqrt{89}$'],
+            answer: 1,
+            explanation: 'Por la identidad del paralelogramo: $13^2 + d^2 = 2(5^2 + 10^2) \\implies 169 + d^2 = 250 \\implies d^2 = 81 \\implies d = 9$.'
+          },
+          {
+            q: '¿Qué propiedad garantiza que $\\|\\alpha \\vec{v}\\| = |\\alpha|\\|\\vec{v}\\|$ para todo $\\alpha \\in \\mathbb{R}$?',
+            options: ['Homogeneidad absoluta de la norma', 'Desigualdad triangular', 'Ortogonalidad'],
+            answer: 0,
+            explanation: '$\\|\\alpha\\vec{v}\\| = \\sqrt{(\\alpha\\vec{v})\\cdot(\\alpha\\vec{v})} = \\sqrt{\\alpha^2(\\vec{v}\\cdot\\vec{v})} = |\\alpha|\\|\\vec{v}\\|$.'
+          }
+        ]
+      },
+
+      11: {
+        num: 11,
+        unit: 'Unidad 1: Sistemas y Geometría Vectorial',
+        title: 'Ángulo entre Vectores y Proyección Ortogonal',
+        subtitle: 'Medida angular en ℝⁿ, perpendicularidad, paralelismo y descomposición ortogonal.',
+        tags: ['Ángulo θ', 'Proyección Ortogonal', 'Ortogonalidad'],
+        theory: `
+          <div class="space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="p-4 rounded-2xl bg-lavender-50/70 border border-lavender-200">
+                <h4 class="font-bold text-lavender-900 text-sm mb-1.5">Ángulo entre dos vectores no nulos</h4>
+                <p class="text-xs text-slate-700 leading-relaxed mb-2">
+                  El ángulo $\\theta \\in [0, \\pi]$ entre $\\vec{v}, \\vec{w} \\in \\mathbb{R}^n \\setminus \\{\\vec{0}\\}$ satisface:
+                </p>
+                <div class="bg-white p-2.5 rounded-xl border border-lavender-100 text-center">
+                  $$\\cos(\\theta) = \\frac{\\vec{v} \\cdot \\vec{w}}{\\|\\vec{v}\\| \\|\\vec{w}\\|}$$
+                </div>
+                <ul class="text-xs text-slate-600 mt-2 space-y-1">
+                  <li>• <strong>Perpendiculares ($\\vec{v} \\perp \\vec{w}$):</strong> $\\theta = \\frac{\\pi}{2} \\iff \\vec{v} \\cdot \\vec{w} = 0$.</li>
+                  <li>• <strong>Paralelos ($\\vec{v} \\parallel \\vec{w}$):</strong> $\\theta \\in \\{0, \\pi\\} \\iff \\vec{v} = \\lambda \\vec{w}$.</li>
+                </ul>
+              </div>
+
+              <div class="p-4 rounded-2xl bg-sky-50/70 border border-sky-200">
+                <h4 class="font-bold text-sky-900 text-sm mb-1.5">Proyección Ortogonal de $\\vec{u}$ sobre $\\vec{w}$</h4>
+                <p class="text-xs text-slate-700 leading-relaxed mb-2">
+                  Dado $\\vec{w} \\neq \\vec{0}$, el vector proyección ortogonal de $\\vec{u}$ sobre $\\vec{w}$ es:
+                </p>
+                <div class="bg-white p-2.5 rounded-xl border border-sky-100 text-center">
+                  $$\\operatorname{proy}_{\\vec{w}} \\vec{u} = \\left( \\frac{\\vec{u} \\cdot \\vec{w}}{\\|\\vec{w}\\|^2} \\right) \\vec{w}$$
+                </div>
+                <p class="text-xs text-slate-600 mt-2">
+                  El vector $\\vec{u}_{\\perp} = \\vec{u} - \\operatorname{proy}_{\\vec{w}} \\vec{u}$ es la <strong>componente de $\\vec{u}$ ortogonal a $\\vec{w}$</strong> (cumple $\\vec{u}_{\\perp} \\cdot \\vec{w} = 0$).
+                </p>
+              </div>
+            </div>
+          </div>
+        `,
+        example: `
+          <p class="text-sm text-slate-700 mb-3">
+            <strong>Problema:</strong> Calcule el área del triángulo con vértices $A(1,1,1)$, $B(1,0,-1)$ y $C(0,-2,1)$ usando proyección ortogonal.
+          </p>
+          <div class="space-y-2 text-xs sm:text-sm text-slate-700 bg-slate-50 p-4 rounded-2xl border border-slate-200/70">
+            <p><strong>Paso 1:</strong> Formamos dos lados desde $A$: $\\vec{u} = B - A = (0, -1, -2)$ y $\\vec{w} = C - A = (-1, -3, 0)$.</p>
+            <p><strong>Paso 2:</strong> Proyectamos $\\vec{u}$ sobre $\\vec{w}$:</p>
+            <p>$$\\operatorname{proy}_{\\vec{w}}\\vec{u} = \\frac{(0,-1,-2)\\cdot(-1,-3,0)}{(-1)^2 + (-3)^2 + 0^2}(-1,-3,0) = \\frac{3}{10}(-1,-3,0) = \\left(-\\frac{3}{10}, -\\frac{9}{10}, 0\\right)$$</p>
+            <p><strong>Paso 3:</strong> La altura del triángulo es $h = \\|\\vec{u} - \\operatorname{proy}_{\\vec{w}}\\vec{u}\\| = \\|\\left(\\frac{3}{10}, -\\frac{1}{10}, -2\\right)\\| = \\frac{\\sqrt{410}}{10}$.</p>
+            <p><strong>Paso 4:</strong> $\\text{Área} = \\frac{1}{2}\\|\\vec{w}\\| h = \\frac{1}{2}\\sqrt{10}\\cdot\\frac{\\sqrt{410}}{10} = \\frac{\\sqrt{41}}{2}$.</p>
+          </div>
+        `,
+        interactiveTitle: 'Visualizador Interactivo 2D: Ángulo y Proyección Ortogonal',
+        interactiveHTML: `
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+            <div class="lg:col-span-5 space-y-3">
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                <p class="text-xs font-bold text-indigo-700">Vector $\\vec{u} = (u_1, u_2)$</p>
+                <div class="grid grid-cols-2 gap-2">
+                  <label class="text-[11px] text-slate-600">$u_1$: <input id="p11_ux" type="number" step="0.5" value="3" oninput="drawProj11()" class="w-full mt-0.5 px-2 py-1 bg-white border border-slate-300 rounded-lg font-mono text-xs"></label>
+                  <label class="text-[11px] text-slate-600">$u_2$: <input id="p11_uy" type="number" step="0.5" value="4" oninput="drawProj11()" class="w-full mt-0.5 px-2 py-1 bg-white border border-slate-300 rounded-lg font-mono text-xs"></label>
+                </div>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                <p class="text-xs font-bold text-emerald-700">Vector base $\\vec{w} = (w_1, w_2)$</p>
+                <div class="grid grid-cols-2 gap-2">
+                  <label class="text-[11px] text-slate-600">$w_1$: <input id="p11_wx" type="number" step="0.5" value="5" oninput="drawProj11()" class="w-full mt-0.5 px-2 py-1 bg-white border border-slate-300 rounded-lg font-mono text-xs"></label>
+                  <label class="text-[11px] text-slate-600">$w_2$: <input id="p11_wy" type="number" step="0.5" value="1" oninput="drawProj11()" class="w-full mt-0.5 px-2 py-1 bg-white border border-slate-300 rounded-lg font-mono text-xs"></label>
+                </div>
+              </div>
+              <div id="infoProj11" class="p-3.5 rounded-xl bg-lavender-50 border border-lavender-200 text-xs space-y-1"></div>
+            </div>
+
+            <div class="lg:col-span-7 bg-white border border-slate-200 rounded-2xl p-2 shadow-inner">
+              <canvas id="canvasProj11" class="w-full h-72 rounded-xl bg-slate-50"></canvas>
+            </div>
+          </div>
+        `,
+        initInteractive: () => {
+          window.drawProj11 = () => {
+            const ux = parseFloat(document.getElementById('p11_ux').value) || 0;
+            const uy = parseFloat(document.getElementById('p11_uy').value) || 0;
+            const wx = parseFloat(document.getElementById('p11_wx').value) || 0;
+            const wy = parseFloat(document.getElementById('p11_wy').value) || 0;
+
+            const canvas = document.getElementById('canvasProj11');
+            if (!canvas) return;
+            const dpr = window.devicePixelRatio || 1;
+            const rect = canvas.getBoundingClientRect();
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+            const ctx = canvas.getContext('2d');
+            ctx.scale(dpr, dpr);
+
+            const W = rect.width, H = rect.height;
+            const cx = W / 2, cy = H / 2;
+            const scale = Math.min(W, H) / 14;
+
+            ctx.clearRect(0, 0, W, H);
+
+            // Grid
+            ctx.strokeStyle = '#e2e8f0';
+            ctx.lineWidth = 1;
+            for (let x = -10; x <= 10; x++) {
+              ctx.beginPath(); ctx.moveTo(cx + x * scale, 0); ctx.lineTo(cx + x * scale, H); ctx.stroke();
+            }
+            for (let y = -10; y <= 10; y++) {
+              ctx.beginPath(); ctx.moveTo(0, cy + y * scale); ctx.lineTo(W, cy + y * scale); ctx.stroke();
+            }
+
+            // Axes
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(W, cy); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(cx, 0); ctx.lineTo(cx, H); ctx.stroke();
+
+            const toPx = (x, y) => [cx + x * scale, cy - y * scale];
+
+            const drawArrow = (x1, y1, x2, y2, color, width = 2.5, dash = []) => {
+              const [px1, py1] = toPx(x1, y1);
+              const [px2, py2] = toPx(x2, y2);
+              const angle = Math.atan2(py2 - py1, px2 - px1);
+              ctx.save();
+              ctx.strokeStyle = color;
+              ctx.fillStyle = color;
+              ctx.lineWidth = width;
+              ctx.setLineDash(dash);
+              ctx.beginPath();
+              ctx.moveTo(px1, py1);
+              ctx.lineTo(px2, py2);
+              ctx.stroke();
+              ctx.setLineDash([]);
+              if (Math.hypot(px2 - px1, py2 - py1) > 6) {
+                ctx.beginPath();
+                ctx.moveTo(px2, py2);
+                ctx.lineTo(px2 - 9 * Math.cos(angle - Math.PI / 6), py2 - 9 * Math.sin(angle - Math.PI / 6));
+                ctx.lineTo(px2 - 9 * Math.cos(angle + Math.PI / 6), py2 - 9 * Math.sin(angle + Math.PI / 6));
+                ctx.closePath();
+                ctx.fill();
+              }
+              ctx.restore();
+            };
+
+            const wNorm2 = wx * wx + wy * wy;
+            const uNorm = Math.hypot(ux, uy);
+            const wNorm = Math.sqrt(wNorm2);
+            const dot = ux * wx + uy * wy;
+
+            let px = 0, py = 0;
+            if (wNorm2 > 1e-9) {
+              const scalar = dot / wNorm2;
+              px = scalar * wx;
+              py = scalar * wy;
+            }
+
+            // Orthogonal dashed component
+            drawArrow(px, py, ux, uy, '#f43f5e', 1.8, [5, 4]);
+            // Base vector w
+            drawArrow(0, 0, wx, wy, '#10b981', 2.8);
+            // Vector u
+            drawArrow(0, 0, ux, uy, '#6366f1', 2.8);
+            // Projection vector
+            drawArrow(0, 0, px, py, '#d97706', 3.2);
+
+            // Labels
+            ctx.font = 'bold 12px Inter, sans-serif';
+            const [lux, luy] = toPx(ux, uy);
+            ctx.fillStyle = '#4f46e5'; ctx.fillText('u', lux + 6, luy - 6);
+            const [lwx, lwy] = toPx(wx, wy);
+            ctx.fillStyle = '#059669'; ctx.fillText('w', lwx + 6, lwy + 14);
+            const [lpx, lpy] = toPx(px, py);
+            ctx.fillStyle = '#b45309'; ctx.fillText('proy', lpx + 4, lpy - 8);
+
+            const info = document.getElementById('infoProj11');
+            if (uNorm < 1e-9 || wNorm < 1e-9) {
+              info.innerHTML = `<span class="text-rose-600 font-semibold">Ambos vectores deben ser no nulos para calcular ángulo y proyección.</span>`;
+              return;
+            }
+            const cosT = Math.max(-1, Math.min(1, dot / (uNorm * wNorm)));
+            const deg = (Math.acos(cosT) * 180) / Math.PI;
+            info.innerHTML = `
+              <div><strong>Ángulo $\\theta$:</strong> <span class="font-mono text-lavender-800">${fmt(deg)}°</span> ($\\cos\\theta = ${fmt(cosT)}$)</div>
+              <div><strong>$\\operatorname{proy}_{\\vec{w}}\\vec{u}$:</strong> <span class="font-mono text-amber-800">(${fmt(px)}, ${fmt(py)})</span></div>
+              <div><strong>Comp. ortogonal $\\vec{u}_{\\perp}$:</strong> <span class="font-mono text-rose-700">(${fmt(ux - px)}, ${fmt(uy - py)})</span></div>
+            `;
+            renderMathInElement(info, { delimiters: [{left: '$', right: '$', display: false}] });
+          };
+          drawProj11();
+          window.addEventListener('resize', () => {
+            if (document.getElementById('canvasProj11')) drawProj11();
+          });
+        },
+        quiz: [
+          {
+            q: '¿Cuál es el vector $\\operatorname{proy}_{\\vec{w}} \\vec{u}$ si $\\vec{u}$ y $\\vec{w}$ son perpendiculares ($\\vec{w} \\neq \\vec{0}$)?',
+            options: ['El vector $\\vec{w}$', 'El vector $\\vec{u}$', 'El vector nulo $\\vec{0}$'],
+            answer: 2,
+            explanation: 'Si $\\vec{u} \\perp \\vec{w}$, entonces $\\vec{u}\\cdot\\vec{w} = 0$, por lo que $\\operatorname{proy}_{\\vec{w}}\\vec{u} = \\frac{0}{\\|\\vec{w}\\|^2}\\vec{w} = \\vec{0}$.'
+          },
+          {
+            q: 'El vector $\\vec{u} - \\operatorname{proy}_{\\vec{w}} \\vec{u}$ siempre es:',
+            options: ['Paralelo a $\\vec{w}$', 'Ortogonal a $\\vec{w}$', 'Unitario'],
+            answer: 1,
+            explanation: 'Por construcción, $(\\vec{u} - \\operatorname{proy}_{\\vec{w}}\\vec{u}) \\cdot \\vec{w} = \\vec{u}\\cdot\\vec{w} - \\frac{\\vec{u}\\cdot\\vec{w}}{\\|\\vec{w}\\|^2}(\\vec{w}\\cdot\\vec{w}) = 0$.'
+          }
+        ]
+      },
+
+      12: {
+        num: 12,
+        unit: 'Unidad 1: Sistemas y Geometría Vectorial',
+        title: 'Producto Cruz y sus Propiedades',
+        subtitle: 'Producto vectorial en ℝ³, ortogonalidad simultánea, áreas y volúmenes.',
+        tags: ['Producto Cruz', 'Área Paralelogramo', 'Producto Mixto'],
+        theory: `
+          <div class="space-y-4">
+            <div class="p-4 rounded-2xl bg-lavender-50/70 border border-lavender-200">
+              <h4 class="font-bold text-lavender-900 text-sm mb-1.5">Definición en $\\mathbb{R}^3$ (Determinante Simbólico)</h4>
+              <p class="text-xs text-slate-700 leading-relaxed mb-2">
+                Dados $\\vec{u} = (a_1, b_1, c_1)$ y $\\vec{v} = (a_2, b_2, c_2)$ en $\\mathbb{R}^3$, el <strong>producto cruz</strong> $\\vec{u} \\times \\vec{v}$ es un vector perpendicular tanto a $\\vec{u}$ como a $\\vec{v}$:
+              </p>
+              <div class="bg-white p-3 rounded-xl border border-lavender-100 text-center">
+                $$\\vec{u} \\times \\vec{v} = \\begin{vmatrix} \\vec{i} & \\vec{j} & \\vec{k} \\\\ a_1 & b_1 & c_1 \\\\ a_2 & b_2 & c_2 \\end{vmatrix} = (b_1 c_2 - c_1 b_2,\\; c_1 a_2 - a_1 c_2,\\; a_1 b_2 - b_1 a_2)$$
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+              <div class="p-3.5 rounded-xl bg-white border border-slate-200 space-y-1.5">
+                <p class="font-bold text-slate-800 uppercase">Propiedades Algebraicas</p>
+                <p>• <strong>Anticonmutatividad:</strong> $\\vec{u} \\times \\vec{v} = -(\\vec{v} \\times \\vec{u})$</p>
+                <p>• <strong>Nulidad:</strong> $\\vec{u} \\times \\vec{u} = \\vec{0}$ (y $\\vec{u} \\parallel \\vec{v} \\iff \\vec{u}\\times\\vec{v} = \\vec{0}$)</p>
+                <p>• <strong>Ortogonalidad:</strong> $\\vec{u}\\cdot(\\vec{u}\\times\\vec{v}) = 0$ y $\\vec{v}\\cdot(\\vec{u}\\times\\vec{v}) = 0$</p>
+              </div>
+              <div class="p-3.5 rounded-xl bg-sky-50/70 border border-sky-200 space-y-1.5">
+                <p class="font-bold text-sky-900 uppercase">Aplicaciones Geométricas</p>
+                <p>• <strong>Norma:</strong> $\\|\\vec{u} \\times \\vec{v}\\| = \\|\\vec{u}\\|\\|\\vec{v}\\|\\sin(\\varphi)$</p>
+                <p>• <strong>Área del paralelogramo:</strong> $A = \\|\\vec{u} \\times \\vec{v}\\|$</p>
+                <p>• <strong>Volumen del paralelepípedo:</strong> $V = |(\\vec{u} \\times \\vec{v}) \\cdot \\vec{w}|$</p>
+              </div>
+            </div>
+          </div>
+        `,
+        example: `
+          <p class="text-sm text-slate-700 mb-3">
+            <strong>Problema (Apuntes MAT061):</strong> Calcule el área del triángulo con vértices $P(1,1,3)$, $Q(2,-1,5)$ y $R(-3,3,1)$.
+          </p>
+          <div class="space-y-2 text-xs sm:text-sm text-slate-700 bg-slate-50 p-4 rounded-2xl border border-slate-200/70">
+            <p><strong>Paso 1:</strong> Construimos dos vectores adyacentes desde $P$:</p>
+            <p>$$\\vec{u} = \\vec{PQ} = (1, -2, 2), \\qquad \\vec{v} = \\vec{PR} = (-4, 2, -2)$$</p>
+            <p><strong>Paso 2:</strong> Calculamos $\\vec{u} \\times \\vec{v}$:</p>
+            <p>$$\\vec{u} \\times \\vec{v} = \\begin{vmatrix} \\vec{i} & \\vec{j} & \\vec{k} \\\\ 1 & -2 & 2 \\\\ -4 & 2 & -2 \\end{vmatrix} = (4 - 4)\\vec{i} - (-2 + 8)\\vec{j} + (2 - 8)\\vec{k} = (0, -6, -6)$$</p>
+            <p><strong>Paso 3:</strong> El área del triángulo es la mitad del área del paralelogramo:</p>
+            <p>$$A_{\\triangle} = \\frac{1}{2}\\|(0, -6, -6)\\| = \\frac{1}{2}\\sqrt{0 + 36 + 36} = \\frac{6\\sqrt{2}}{2} = 3\\sqrt{2}$$</p>
+          </div>
+        `,
+        interactiveTitle: 'Calculadora 3D: Producto Cruz, Área y Volumen (Producto Mixto)',
+        interactiveHTML: `
+          <div class="space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <span class="text-xs font-bold text-lavender-700">Vector $\\vec{u}$</span>
+                <div class="grid grid-cols-3 gap-1.5 mt-1.5">
+                  <input id="c12_u1" type="number" value="1" oninput="calcCross12()" class="px-2 py-1.5 bg-white border border-slate-300 rounded-lg font-mono text-xs text-center">
+                  <input id="c12_u2" type="number" value="-1" oninput="calcCross12()" class="px-2 py-1.5 bg-white border border-slate-300 rounded-lg font-mono text-xs text-center">
+                  <input id="c12_u3" type="number" value="2" oninput="calcCross12()" class="px-2 py-1.5 bg-white border border-slate-300 rounded-lg font-mono text-xs text-center">
+                </div>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <span class="text-xs font-bold text-sky-700">Vector $\\vec{v}$</span>
+                <div class="grid grid-cols-3 gap-1.5 mt-1.5">
+                  <input id="c12_v1" type="number" value="2" oninput="calcCross12()" class="px-2 py-1.5 bg-white border border-slate-300 rounded-lg font-mono text-xs text-center">
+                  <input id="c12_v2" type="number" value="3" oninput="calcCross12()" class="px-2 py-1.5 bg-white border border-slate-300 rounded-lg font-mono text-xs text-center">
+                  <input id="c12_v3" type="number" value="-4" oninput="calcCross12()" class="px-2 py-1.5 bg-white border border-slate-300 rounded-lg font-mono text-xs text-center">
+                </div>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <span class="text-xs font-bold text-emerald-700">Vector $\\vec{w}$ (para volumen)</span>
+                <div class="grid grid-cols-3 gap-1.5 mt-1.5">
+                  <input id="c12_w1" type="number" value="1" oninput="calcCross12()" class="px-2 py-1.5 bg-white border border-slate-300 rounded-lg font-mono text-xs text-center">
+                  <input id="c12_w2" type="number" value="0" oninput="calcCross12()" class="px-2 py-1.5 bg-white border border-slate-300 rounded-lg font-mono text-xs text-center">
+                  <input id="c12_w3" type="number" value="1" oninput="calcCross12()" class="px-2 py-1.5 bg-white border border-slate-300 rounded-lg font-mono text-xs text-center">
+                </div>
+              </div>
+            </div>
+            <div id="outCross12" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+          </div>
+        `,
+        initInteractive: () => {
+          window.calcCross12 = () => {
+            const u = ['u1', 'u2', 'u3'].map(k => parseFloat(document.getElementById('c12_' + k).value) || 0);
+            const v = ['v1', 'v2', 'v3'].map(k => parseFloat(document.getElementById('c12_' + k).value) || 0);
+            const w = ['w1', 'w2', 'w3'].map(k => parseFloat(document.getElementById('c12_' + k).value) || 0);
+
+            const cx = u[1] * v[2] - u[2] * v[1];
+            const cy = u[2] * v[0] - u[0] * v[2];
+            const cz = u[0] * v[1] - u[1] * v[0];
+            const area = Math.hypot(cx, cy, cz);
+            const vol = Math.abs(cx * w[0] + cy * w[1] + cz * w[2]);
+
+            const out = document.getElementById('outCross12');
+            out.innerHTML = `
+              <div class="p-3.5 rounded-xl bg-lavender-50 border border-lavender-200">
+                <div class="text-[11px] font-semibold text-lavender-800">Producto Cruz $\\vec{u} \\times \\vec{v}$</div>
+                <div class="text-base font-bold font-mono text-lavender-950 mt-1">(${fmt(cx)}, ${fmt(cy)}, ${fmt(cz)})</div>
+              </div>
+              <div class="p-3.5 rounded-xl bg-sky-50 border border-sky-200">
+                <div class="text-[11px] font-semibold text-sky-800">Área Paralelogramo $\\|\\vec{u}\\times\\vec{v}\\|$</div>
+                <div class="text-base font-bold font-mono text-sky-950 mt-1">${fmt(area)} u² <span class="text-xs font-normal">(Triángulo: ${fmt(area / 2)})</span></div>
+              </div>
+              <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200">
+                <div class="text-[11px] font-semibold text-emerald-800">Volumen Paralelepípedo</div>
+                <div class="text-base font-bold font-mono text-emerald-950 mt-1">${fmt(vol)} u³ ${vol === 0 ? '(Coplanares)' : ''}</div>
+              </div>
+            `;
+            renderMathInElement(out, { delimiters: [{left: '$', right: '$', display: false}] });
+          };
+          calcCross12();
+        },
+        quiz: [
+          {
+            q: 'Si $\\vec{u}, \\vec{v} \\in \\mathbb{R}^3$, ¿a qué equivale $[(\\vec{u} + \\vec{v}) \\times (2\\vec{u} - \\vec{v})] \\cdot \\vec{u}$?',
+            options: ['$0$', '$3\\|\\vec{u}\\|^2$', '$-\\|\\vec{u}\\times\\vec{v}\\|$'],
+            answer: 0,
+            explanation: 'Al desarrollar el producto cruz queda $-3(\\vec{u}\\times\\vec{v})$, el cual es ortogonal a $\\vec{u}$, por lo que su producto punto con $\\vec{u}$ es $0$.'
+          },
+          {
+            q: '¿Qué significa geométricamente que $(\\vec{u} \\times \\vec{v}) \\cdot \\vec{w} = 0$ para vectores no nulos?',
+            options: ['Que los tres vectores son mutuamente perpendiculares.', 'Que los tres vectores son coplanares (volumen cero).', 'Que $\\vec{u} = \\vec{v} = \\vec{w}$.'],
+            answer: 1,
+            explanation: 'El valor absoluto del producto mixto mide el volumen del paralelepípedo; si es cero, los vectores yacen en un mismo plano.'
+          }
+        ]
+      },
+
+      13: {
+        num: 13,
+        unit: 'Unidad 1: Sistemas y Geometría Vectorial',
+        title: 'Rectas y Planos en el Espacio',
+        subtitle: 'Ecuaciones vectoriales, paramétricas, simétricas y cartesianas en ℝ³.',
+        tags: ['Rectas en ℝ³', 'Planos en ℝ³', 'Vector Normal'],
+        theory: `
+          <div class="space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="p-4 rounded-2xl bg-sky-50/70 border border-sky-200">
+                <h4 class="font-bold text-sky-900 text-sm mb-1.5">Recta $L$ en $\\mathbb{R}^3$</h4>
+                <p class="text-xs text-slate-700 mb-2">Dada por un punto $P_0(x_0, y_0, z_0)$ y un vector director $\\vec{d} = (d_1, d_2, d_3) \\neq \\vec{0}$:</p>
+                <div class="bg-white p-2.5 rounded-xl border border-sky-100 text-xs space-y-1.5">
+                  <div><strong>Vectorial:</strong> $(x,y,z) = (x_0,y_0,z_0) + t(d_1,d_2,d_3),\\; t\\in\\mathbb{R}$</div>
+                  <div><strong>Simétrica:</strong> $\\dfrac{x - x_0}{d_1} = \\dfrac{y - y_0}{d_2} = \\dfrac{z - z_0}{d_3}$</div>
+                </div>
+              </div>
+
+              <div class="p-4 rounded-2xl bg-lavender-50/70 border border-lavender-200">
+                <h4 class="font-bold text-lavender-900 text-sm mb-1.5">Plano $\\pi$ en $\\mathbb{R}^3$</h4>
+                <p class="text-xs text-slate-700 mb-2">Dado por un punto $P_0(x_0, y_0, z_0)$ y un vector normal $\\vec{N} = (a, b, c) \\neq \\vec{0}$:</p>
+                <div class="bg-white p-2.5 rounded-xl border border-lavender-100 text-xs space-y-1.5">
+                  <div><strong>Normal:</strong> $\\vec{N} \\cdot (P - P_0) = 0$</div>
+                  <div><strong>Cartesiana:</strong> $ax + by + cz = d$, donde $d = ax_0 + by_0 + cz_0$</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-white border border-slate-200 text-xs text-slate-700">
+              <strong>Posiciones relativas entre dos planos $\\pi_1$ (normal $\\vec{N}_1$) y $\\pi_2$ (normal $\\vec{N}_2$):</strong>
+              Son <strong>perpendiculares</strong> si $\\vec{N}_1 \\cdot \\vec{N}_2 = 0$; son <strong>paralelos</strong> si $\\vec{N}_2 = \\lambda \\vec{N}_1$. Si no son paralelos, su intersección es una recta con vector director $\\vec{d} = \\vec{N}_1 \\times \\vec{N}_2$.
+            </div>
+          </div>
+        `,
+        example: `
+          <p class="text-sm text-slate-700 mb-3">
+            <strong>Problema (Apuntes MAT061):</strong> Encuentre la ecuación del plano que pasa por los puntos $P(1,2,1)$, $Q(-2,3,-1)$ y $R(1,0,4)$.
+          </p>
+          <div class="space-y-2 text-xs sm:text-sm text-slate-700 bg-slate-50 p-4 rounded-2xl border border-slate-200/70">
+            <p><strong>Paso 1:</strong> Obtenemos dos vectores contenidos en el plano:</p>
+            <p>$$\\vec{PQ} = Q - P = (-3, 1, -2), \\qquad \\vec{PR} = R - P = (0, -2, 3)$$</p>
+            <p><strong>Paso 2:</strong> El vector normal $\\vec{N}$ es perpendicular a ambos:</p>
+            <p>$$\\vec{N} = \\vec{PQ} \\times \\vec{PR} = \\begin{vmatrix} \\vec{i} & \\vec{j} & \\vec{k} \\\\ -3 & 1 & -2 \\\\ 0 & -2 & 3 \\end{vmatrix} = (3 - 4)\\vec{i} - (-9 - 0)\\vec{j} + (6 - 0)\\vec{k} = (-1, 9, 6)$$</p>
+            <p><strong>Paso 3:</strong> Evaluamos con el punto $P(1,2,1)$: $-1(x - 1) + 9(y - 2) + 6(z - 1) = 0 \\implies -x + 9y + 6z = 23$.</p>
+          </div>
+        `,
+        interactiveTitle: 'Generador de Ecuación del Plano por 3 Puntos en ℝ³',
+        interactiveHTML: `
+          <div class="space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <span class="text-xs font-bold text-slate-700">Punto $P = (x_1, y_1, z_1)$</span>
+                <div class="grid grid-cols-3 gap-1.5 mt-1.5">
+                  <input id="pl13_px" type="number" value="1" oninput="calcPlane13()" class="px-2 py-1.5 bg-white border border-slate-300 rounded-lg font-mono text-xs text-center">
+                  <input id="pl13_py" type="number" value="2" oninput="calcPlane13()" class="px-2 py-1.5 bg-white border border-slate-300 rounded-lg font-mono text-xs text-center">
+                  <input id="pl13_pz" type="number" value="1" oninput="calcPlane13()" class="px-2 py-1.5 bg-white border border-slate-300 rounded-lg font-mono text-xs text-center">
+                </div>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <span class="text-xs font-bold text-slate-700">Punto $Q = (x_2, y_2, z_2)$</span>
+                <div class="grid grid-cols-3 gap-1.5 mt-1.5">
+                  <input id="pl13_qx" type="number" value="-2" oninput="calcPlane13()" class="px-2 py-1.5 bg-white border border-slate-300 rounded-lg font-mono text-xs text-center">
+                  <input id="pl13_qy" type="number" value="3" oninput="calcPlane13()" class="px-2 py-1.5 bg-white border border-slate-300 rounded-lg font-mono text-xs text-center">
+                  <input id="pl13_qz" type="number" value="-1" oninput="calcPlane13()" class="px-2 py-1.5 bg-white border border-slate-300 rounded-lg font-mono text-xs text-center">
+                </div>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <span class="text-xs font-bold text-slate-700">Punto $R = (x_3, y_3, z_3)$</span>
+                <div class="grid grid-cols-3 gap-1.5 mt-1.5">
+                  <input id="pl13_rx" type="number" value="1" oninput="calcPlane13()" class="px-2 py-1.5 bg-white border border-slate-300 rounded-lg font-mono text-xs text-center">
+                  <input id="pl13_ry" type="number" value="0" oninput="calcPlane13()" class="px-2 py-1.5 bg-white border border-slate-300 rounded-lg font-mono text-xs text-center">
+                  <input id="pl13_rz" type="number" value="4" oninput="calcPlane13()" class="px-2 py-1.5 bg-white border border-slate-300 rounded-lg font-mono text-xs text-center">
+                </div>
+              </div>
+            </div>
+            <div id="outPlane13" class="p-4 rounded-2xl bg-lavender-50/70 border border-lavender-200 text-xs sm:text-sm"></div>
+          </div>
+        `,
+        initInteractive: () => {
+          window.calcPlane13 = () => {
+            const P = ['px', 'py', 'pz'].map(k => parseFloat(document.getElementById('pl13_' + k).value) || 0);
+            const Q = ['qx', 'qy', 'qz'].map(k => parseFloat(document.getElementById('pl13_' + k).value) || 0);
+            const R = ['rx', 'ry', 'rz'].map(k => parseFloat(document.getElementById('pl13_' + k).value) || 0);
+
+            const u = [Q[0] - P[0], Q[1] - P[1], Q[2] - P[2]];
+            const v = [R[0] - P[0], R[1] - P[1], R[2] - P[2]];
+            const N = [
+              u[1] * v[2] - u[2] * v[1],
+              u[2] * v[0] - u[0] * v[2],
+              u[0] * v[1] - u[1] * v[0]
+            ];
+            const out = document.getElementById('outPlane13');
+            if (Math.hypot(...N) < 1e-9) {
+              out.innerHTML = `<span class="text-rose-700 font-semibold">⚠️ Los puntos $P, Q, R$ son colineales: no determinan un único plano.</span>`;
+              renderMathInElement(out, { delimiters: [{left: '$', right: '$', display: false}] });
+              return;
+            }
+            const d = N[0] * P[0] + N[1] * P[1] + N[2] * P[2];
+            const sign = (x) => (x >= 0 ? `+ ${fmt(x)}` : `- ${fmt(Math.abs(x))}`);
+            out.innerHTML = `
+              <div class="space-y-1.5">
+                <div><strong>Vector normal $\\vec{N} = \\vec{PQ} \\times \\vec{PR}$:</strong> <span class="font-mono text-lavender-900">(${fmt(N[0])}, ${fmt(N[1])}, ${fmt(N[2])})</span></div>
+                <div><strong>Ecuación del plano $\\pi$:</strong> <span class="font-mono font-bold text-slate-900">${fmt(N[0])}x ${sign(N[1])}y ${sign(N[2])}z = ${fmt(d)}</span></div>
+                <div class="text-xs text-slate-600 pt-1">Recta normal que pasa por $P$: $(x,y,z) = (${P.join(', ')}) + t(${N.join(', ')})$</div>
+              </div>
+            `;
+            renderMathInElement(out, { delimiters: [{left: '$', right: '$', display: false}] });
+          };
+          calcPlane13();
+        },
+        quiz: [
+          {
+            q: 'Dada la recta $L: \\frac{x-3}{2} = \\frac{y+1}{4} = 2 - z$, ¿cuál es su vector director?',
+            options: ['$(2, 4, 1)$', '$(2, 4, -1)$', '$(3, -1, 2)$'],
+            answer: 1,
+            explanation: 'Reescribimos $2 - z = \\frac{z - 2}{-1}$, por lo que los denominadores son $(2, 4, -1)$.'
+          },
+          {
+            q: 'Un vector normal al plano $3x - 2y + 5z = 12$ es:',
+            options: ['$(3, -2, 5)$', '$(3, 2, 5)$', '$(12, -2, 5)$'],
+            answer: 0,
+            explanation: 'Los coeficientes de $x, y, z$ en la ecuación cartesiana $ax + by + cz = d$ corresponden directamente a las componentes de $\\vec{N} = (a,b,c)$.'
+          }
+        ]
+      },
+
+      14: {
+        num: 14,
+        unit: 'Unidad 2: Espacios Vectoriales y Bases',
+        title: 'Espacios Vectoriales y Subespacios Vectoriales',
+        subtitle: 'Estructura algebraica sobre ℝ o ℂ y criterios de caracterización de subespacios.',
+        tags: ['Espacio Vectorial', 'Subespacio W ≤ V', 'Suma e Intersección'],
+        theory: `
+          <div class="space-y-4">
+            <div class="p-4 rounded-2xl bg-lavender-50/70 border border-lavender-200">
+              <h4 class="font-bold text-lavender-900 text-sm mb-1.5">Teorema: Caracterización de Subespacio Vectorial ($W \\le V$)</h4>
+              <p class="text-xs text-slate-700 leading-relaxed mb-2">
+                Sea $V$ un espacio vectorial sobre $\\mathbb{K}$ ($\\mathbb{R}$ o $\\mathbb{C}$) y $W \\subseteq V$. Entonces $W$ es un <strong>subespacio vectorial</strong> de $V$ si y solo si cumple las tres condiciones:
+              </p>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+                <div class="bg-white p-3 rounded-xl border border-lavender-100">
+                  <span class="font-bold text-lavender-700">1. Vector Nulo</span>
+                  <p class="mt-1 text-slate-700">$0_V \\in W$ (en particular, $W \\neq \\emptyset$).</p>
+                </div>
+                <div class="bg-white p-3 rounded-xl border border-lavender-100">
+                  <span class="font-bold text-lavender-700">2. Cerradura Suma</span>
+                  <p class="mt-1 text-slate-700">$\\forall u, v \\in W \\implies u + v \\in W$.</p>
+                </div>
+                <div class="bg-white p-3 rounded-xl border border-lavender-100">
+                  <span class="font-bold text-lavender-700">3. Cerradura Escalar</span>
+                  <p class="mt-1 text-slate-700">$\\forall \\alpha \\in \\mathbb{K},\\; \\forall u \\in W \\implies \\alpha \\cdot u \\in W$.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+              <div class="p-3.5 rounded-xl bg-white border border-slate-200">
+                <p class="font-bold text-slate-800 mb-1">Ejemplos Clásicos de Espacios Vectoriales</p>
+                <p class="text-slate-600 leading-relaxed">
+                  $\\mathbb{R}^n$, $M_{m\\times n}(\\mathbb{R})$, los polinomios $\\mathbb{R}_n[x]$ de grado $\\le n$, y el espacio de funciones $\\mathcal{F}(I; \\mathbb{R})$.
+                </p>
+              </div>
+              <div class="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200">
+                <p class="font-bold text-emerald-900 mb-1">Operaciones entre Subespacios ($W_1, W_2 \\le V$)</p>
+                <p class="text-emerald-800 leading-relaxed">
+                  • $W_1 \\cap W_2 \\le V$ (la intersección siempre es subespacio).<br>
+                  • $W_1 + W_2 = \\{w_1 + w_2 : w_i \\in W_i\\} \\le V$.<br>
+                  • En general $W_1 \\cup W_2$ <strong>no</strong> es subespacio (salvo que uno contenga al otro).
+                </p>
+              </div>
+            </div>
+          </div>
+        `,
+        example: `
+          <p class="text-sm text-slate-700 mb-3">
+            <strong>Problema (Apuntes MAT061):</strong> Verifique si $W = \\left\\{ A \\in M_{2\\times 2}(\\mathbb{R}) : a_{11} = a_{22},\\; a_{21} = -a_{12} \\right\\}$ es un subespacio vectorial de $M_{2\\times 2}(\\mathbb{R})$.
+          </p>
+          <div class="space-y-2 text-xs sm:text-sm text-slate-700 bg-slate-50 p-4 rounded-2xl border border-slate-200/70">
+            <p><strong>1. Vector nulo:</strong> Para $0_{2\\times 2} = \\begin{pmatrix} 0 & 0 \\\\ 0 & 0 \\end{pmatrix}$, se cumple $0 = 0$ y $0 = -0$. Luego $0_{2\\times 2} \\in W$.</p>
+            <p><strong>2. Suma:</strong> Sean $A = \\begin{pmatrix} a & b \\\\ -b & a \\end{pmatrix}, B = \\begin{pmatrix} c & d \\\\ -d & c \\end{pmatrix} \\in W$. Entonces $A + B = \\begin{pmatrix} a+c & b+d \\\\ -(b+d) & a+c \\end{pmatrix} \\in W$.</p>
+            <p><strong>3. Ponderación:</strong> Para $\\alpha \\in \\mathbb{R}$, $\\alpha A = \\begin{pmatrix} \\alpha a & \\alpha b \\\\ -(\\alpha b) & \\alpha a \\end{pmatrix} \\in W$. Por tanto, $W \\le M_{2\\times 2}(\\mathbb{R})$.</p>
+          </div>
+        `,
+        interactiveTitle: 'Verificador Interactivo de Subespacios Vectoriales',
+        interactiveHTML: `
+          <div class="space-y-3">
+            <p class="text-xs text-slate-600">Selecciona un subconjunto $W$ para analizar automáticamente si cumple los 3 axiomas de subespacio:</p>
+            <select id="sub14Select" onchange="checkSub14()" class="w-full px-3.5 py-2.5 text-xs font-medium bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-lavender-400 focus:outline-none">
+              <option value="plane0">W₁ = { (x, y, z) ∈ ℝ³ : 2x - y + 4z = 0 } (Plano por el origen)</option>
+              <option value="plane1">W₂ = { (x, y, z) ∈ ℝ³ : x + y + z = 3 } (Plano desplazado)</option>
+              <option value="quad">W₃ = { (x, y) ∈ ℝ² : y = x² } (Parábola en ℝ²)</option>
+              <option value="poly">W₄ = { p(x) ∈ ℝ₃[x] : p(1) = 0 y p'(0) = 0 } (Polinomios con condiciones lineales)</option>
+              <option value="det0">W₅ = { A ∈ M₂ₓ₂(ℝ) : det(A) = 0 } (Matrices singulares)</option>
+            </select>
+            <div id="outSub14" class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs sm:text-sm"></div>
+          </div>
+        `,
+        initInteractive: () => {
+          const cases = {
+            plane0: {
+              ok: true,
+              c1: '✅ $2(0) - 0 + 4(0) = 0 \\implies (0,0,0) \\in W_1$.',
+              c2: '✅ Si $u, v \\in W_1$, $2(x_1+x_2) - (y_1+y_2) + 4(z_1+z_2) = 0 + 0 = 0 \\implies u+v \\in W_1$.',
+              c3: '✅ Si $\\alpha \\in \\mathbb{R}$, $2(\\alpha x) - (\\alpha y) + 4(\\alpha z) = \\alpha(2x - y + 4z) = 0 \\implies \\alpha u \\in W_1$.',
+              summary: 'Es un subespacio vectorial de $\\mathbb{R}^3$ (plano que pasa por el origen).'
+            },
+            plane1: {
+              ok: false,
+              c1: '❌ Para el vector nulo $(0,0,0)$: $0 + 0 + 0 = 0 \\neq 3$. El origen no pertenece a $W_2$.',
+              c2: '❌ Además, $(1,1,1) \\in W_2$, pero $(1,1,1)+(1,1,1) = (2,2,2) \\notin W_2$ (suma 6).',
+              c3: '❌ No es cerrado bajo ponderación escalar.',
+              summary: 'NO es subespacio vectorial porque no contiene al vector nulo $0_{\\mathbb{R}^3}$.'
+            },
+            quad: {
+              ok: false,
+              c1: '✅ $(0,0) \\in W_3$ ya que $0 = 0^2$.',
+              c2: '❌ Contraejemplo: $u = (1,1) \\in W_3$ y $v = (2,4) \\in W_3$, pero $u + v = (3, 5) \\notin W_3$ pues $5 \\neq 3^2$.',
+              c3: '❌ Si $\\alpha = 2$, $2(1,1) = (2,2) \\notin W_3$.',
+              summary: 'NO es subespacio vectorial: falla la linealidad (cerradura bajo suma y escalar).'
+            },
+            poly: {
+              ok: true,
+              c1: '✅ El polinomio nulo $p(x) = 0$ cumple $0(1)=0$ y $0\'(0)=0$.',
+              c2: '✅ $(p+q)(1) = p(1)+q(1) = 0$ y $(p+q)\'(0) = p\'(0)+q\'(0) = 0$.',
+              c3: '✅ $(\\alpha p)(1) = \\alpha p(1) = 0$ y $(\\alpha p)\'(0) = \\alpha p\'(0) = 0$.',
+              summary: 'SÍ es un subespacio vectorial de $\\mathbb{R}_3[x]$.'
+            },
+            det0: {
+              ok: false,
+              c1: '✅ $\\det(0_{2\\times 2}) = 0 \\implies 0_{2\\times 2} \\in W_5$.',
+              c2: '❌ Contraejemplo: $A = \\begin{pmatrix} 1 & 0 \\\\ 0 & 0 \\end{pmatrix} \\in W_5$ y $B = \\begin{pmatrix} 0 & 0 \\\\ 0 & 1 \\end{pmatrix} \\in W_5$, pero $A + B = I_2$ tiene $\\det(I_2) = 1 \\neq 0$.',
+              c3: '✅ $\\det(\\alpha A) = \\alpha^2 \\det(A) = 0$.',
+              summary: 'NO es subespacio vectorial: la suma de dos matrices no invertibles puede ser invertible.'
+            }
+          };
+          window.checkSub14 = () => {
+            const key = document.getElementById('sub14Select').value;
+            const d = cases[key];
+            const out = document.getElementById('outSub14');
+            out.innerHTML = `
+              <div class="space-y-2">
+                <div class="font-bold ${d.ok ? 'text-emerald-700' : 'text-rose-700'}">${d.summary}</div>
+                <p class="text-xs text-slate-700">${d.c1}</p>
+                <p class="text-xs text-slate-700">${d.c2}</p>
+                <p class="text-xs text-slate-700">${d.c3}</p>
+              </div>
+            `;
+            renderMathInElement(out, { delimiters: [{left: '$', right: '$', display: false}] });
+          };
+          checkSub14();
+        },
+        quiz: [
+          {
+            q: '¿Cuál de los siguientes subconjuntos es un subespacio vectorial de $\\mathbb{R}^3$?',
+            options: [
+              '$\\{(x,y,z) \\in \\mathbb{R}^3 : x + 2y - z = 1\\}$',
+              '$\\{(x,y,z) \\in \\mathbb{R}^3 : x = 3y,\\; z = -y\\}$',
+              '$\\{(x,y,z) \\in \\mathbb{R}^3 : x y = 0\\}$'
+            ],
+            answer: 1,
+            explanation: 'La recta por el origen $(3y, y, -y) = y(3,1,-1)$ contiene al origen y es cerrada bajo suma y escalares.'
+          },
+          {
+            q: 'Si $W_1$ y $W_2$ son subespacios de $V$, ¿cuál afirmación es siempre verdadera?',
+            options: [
+              '$W_1 \\cup W_2$ es subespacio de $V$',
+              '$W_1 \\cap W_2$ es subespacio de $V$',
+              '$W_1 \\setminus W_2$ es subespacio de $V$'
+            ],
+            answer: 1,
+            explanation: 'La intersección de cualquier familia de subespacios vectoriales siempre es un subespacio vectorial.'
+          }
+        ]
+      },
+
+      15: {
+        num: 15,
+        unit: 'Unidad 2: Espacios Vectoriales y Bases',
+        title: 'Combinaciones Lineales y Espacios Generados',
+        subtitle: 'Construcción de vectores mediante sumas ponderadas y el subespacio generado Gen(S).',
+        tags: ['Combinación Lineal', 'Gen(S) / ⟨S⟩', 'Sistema Generador'],
+        theory: `
+          <div class="space-y-4">
+            <div class="p-4 rounded-2xl bg-lavender-50/70 border border-lavender-200">
+              <h4 class="font-bold text-lavender-900 text-sm mb-1.5">Combinación Lineal y Subespacio Generado</h4>
+              <p class="text-xs text-slate-700 leading-relaxed mb-2">
+                Sea $V$ un espacio vectorial sobre $\\mathbb{K}$ y $S = \\{u_1, u_2, \\dots, u_n\\} \\subseteq V$. Un vector $v \\in V$ es una <strong>combinación lineal</strong> de $S$ si existen escalares $\\alpha_1, \\dots, \\alpha_n \\in \\mathbb{K}$ tales que:
+              </p>
+              <div class="bg-white p-2.5 rounded-xl border border-lavender-100 text-center">
+                $$v = \\alpha_1 u_1 + \\alpha_2 u_2 + \\dots + \\alpha_n u_n = \\sum_{i=1}^n \\alpha_i u_i$$
+              </div>
+              <p class="text-xs text-slate-700 mt-2">
+                El <strong>espacio generado</strong> por $S$, denotado $\\operatorname{Gen}(S)$ o $\\langle S \\rangle$, es el conjunto de <em>todas</em> las combinaciones lineales posibles de vectores en $S$.
+              </p>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-sky-50/70 border border-sky-200 text-xs text-sky-900">
+              <strong>Teorema Fundamental:</strong> Para cualquier subconjunto $S \\subseteq V$, se cumple que $\\langle S \\rangle \\le V$ (es decir, el espacio generado por $S$ es siempre un subespacio vectorial de $V$, y es el menor subespacio que contiene a $S$).
+            </div>
+          </div>
+        `,
+        example: `
+          <p class="text-sm text-slate-700 mb-3">
+            <strong>Problema (Apuntes MAT061):</strong> Determine si $\\vec{u} = (-4, -5, 8)$ pertenece a $\\langle \\vec{v}_1, \\vec{v}_2 \\rangle$, donde $\\vec{v}_1 = (2, 1, -2)$ y $\\vec{v}_2 = (1, -1, 1)$.
+          </p>
+          <div class="space-y-2 text-xs sm:text-sm text-slate-700 bg-slate-50 p-4 rounded-2xl border border-slate-200/70">
+            <p><strong>Paso 1:</strong> Planteamos $\\alpha_1 (2, 1, -2) + \\alpha_2 (1, -1, 1) = (-4, -5, 8)$, lo que da el sistema:</p>
+            <p>$$\\begin{cases} 2\\alpha_1 + \\alpha_2 = -4 \\\\ \\alpha_1 - \\alpha_2 = -5 \\\\ -2\\alpha_1 + \\alpha_2 = 8 \\end{cases}$$</p>
+            <p><strong>Paso 2:</strong> Sumando las dos primeras ecuaciones: $3\\alpha_1 = -9 \\implies \\alpha_1 = -3$. Luego $\\alpha_2 = \\alpha_1 + 5 = 2$.</p>
+            <p><strong>Paso 3:</strong> Verificamos en la tercera ecuación: $-2(-3) + 2 = 8$ (se cumple). Así, $\\vec{u} = -3\\vec{v}_1 + 2\\vec{v}_2 \\in \\langle \\vec{v}_1, \\vec{v}_2 \\rangle$.</p>
+          </div>
+        `,
+        interactiveTitle: 'Comprobador de Combinación Lineal en ℝ³',
+        interactiveHTML: `
+          <div class="space-y-4">
+            <p class="text-xs text-slate-600">Verifica si el vector objetivo $\\vec{b}$ es combinación lineal de $\\vec{v}_1$ y $\\vec{v}_2$ en $\\mathbb{R}^3$:</p>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <span class="text-xs font-bold text-slate-700">Generador $\\vec{v}_1$</span>
+                <div class="grid grid-cols-3 gap-1.5 mt-1.5">
+                  <input id="cl15_v1x" type="number" value="2" oninput="calcCL15()" class="px-2 py-1.5 bg-white border border-slate-300 rounded-lg font-mono text-xs text-center">
+                  <input id="cl15_v1y" type="number" value="1" oninput="calcCL15()" class="px-2 py-1.5 bg-white border border-slate-300 rounded-lg font-mono text-xs text-center">
+                  <input id="cl15_v1z" type="number" value="-2" oninput="calcCL15()" class="px-2 py-1.5 bg-white border border-slate-300 rounded-lg font-mono text-xs text-center">
+                </div>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <span class="text-xs font-bold text-slate-700">Generador $\\vec{v}_2$</span>
+                <div class="grid grid-cols-3 gap-1.5 mt-1.5">
+                  <input id="cl15_v2x" type="number" value="1" oninput="calcCL15()" class="px-2 py-1.5 bg-white border border-slate-300 rounded-lg font-mono text-xs text-center">
+                  <input id="cl15_v2y" type="number" value="-1" oninput="calcCL15()" class="px-2 py-1.5 bg-white border border-slate-300 rounded-lg font-mono text-xs text-center">
+                  <input id="cl15_v2z" type="number" value="1" oninput="calcCL15()" class="px-2 py-1.5 bg-white border border-slate-300 rounded-lg font-mono text-xs text-center">
+                </div>
+              </div>
+              <div class="p-3 rounded-xl bg-lavender-50 border border-lavender-200">
+                <span class="text-xs font-bold text-lavender-800">Objetivo $\\vec{b}$</span>
+                <div class="grid grid-cols-3 gap-1.5 mt-1.5">
+                  <input id="cl15_bx" type="number" value="-4" oninput="calcCL15()" class="px-2 py-1.5 bg-white border border-lavender-300 rounded-lg font-mono text-xs text-center">
+                  <input id="cl15_by" type="number" value="-5" oninput="calcCL15()" class="px-2 py-1.5 bg-white border border-lavender-300 rounded-lg font-mono text-xs text-center">
+                  <input id="cl15_bz" type="number" value="8" oninput="calcCL15()" class="px-2 py-1.5 bg-white border border-lavender-300 rounded-lg font-mono text-xs text-center">
+                </div>
+              </div>
+            </div>
+            <div id="outCL15" class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs sm:text-sm"></div>
+          </div>
+        `,
+        initInteractive: () => {
+          window.calcCL15 = () => {
+            const v1 = ['v1x', 'v1y', 'v1z'].map(k => parseFloat(document.getElementById('cl15_' + k).value) || 0);
+            const v2 = ['v2x', 'v2y', 'v2z'].map(k => parseFloat(document.getElementById('cl15_' + k).value) || 0);
+            const b = ['bx', 'by', 'bz'].map(k => parseFloat(document.getElementById('cl15_' + k).value) || 0);
+
+            // Solve overdetermined 3x2 least squares and check residual
+            const a11 = v1[0]*v1[0] + v1[1]*v1[1] + v1[2]*v1[2];
+            const a12 = v1[0]*v2[0] + v1[1]*v2[1] + v1[2]*v2[2];
+            const a22 = v2[0]*v2[0] + v2[1]*v2[1] + v2[2]*v2[2];
+            const rhs1 = v1[0]*b[0] + v1[1]*b[1] + v1[2]*b[2];
+            const rhs2 = v2[0]*b[0] + v2[1]*b[1] + v2[2]*b[2];
+            const det = a11 * a22 - a12 * a12;
+
+            const out = document.getElementById('outCL15');
+            if (Math.abs(det) < 1e-9) {
+              out.innerHTML = `<span class="text-amber-700 font-semibold">Los vectores $\\vec{v}_1$ y $\\vec{v}_2$ son colineales (generan a lo más una recta).</span>`;
+              renderMathInElement(out, { delimiters: [{left: '$', right: '$', display: false}] });
+              return;
+            }
+            const c1 = (rhs1 * a22 - rhs2 * a12) / det;
+            const c2 = (a11 * rhs2 - a12 * rhs1) / det;
+            const err = Math.hypot(
+              c1 * v1[0] + c2 * v2[0] - b[0],
+              c1 * v1[1] + c2 * v2[1] - b[1],
+              c1 * v1[2] + c2 * v2[2] - b[2]
+            );
+
+            if (err < 1e-6) {
+              out.innerHTML = `
+                <div class="text-emerald-700 font-bold">✅ ¡Sí es combinación lineal! $\\vec{b} \\in \\langle \\vec{v}_1, \\vec{v}_2 \\rangle$</div>
+                <p class="font-mono text-xs text-slate-800 mt-1">$\\vec{b} = (${fmt(c1)})\\vec{v}_1 + (${fmt(c2)})\\vec{v}_2$</p>
+              `;
+            } else {
+              out.innerHTML = `
+                <div class="text-rose-700 font-bold">❌ No es combinación lineal: $\\vec{b} \\notin \\langle \\vec{v}_1, \\vec{v}_2 \\rangle$</div>
+                <p class="text-xs text-slate-600 mt-1">El sistema lineal asociado es inconsistente (el vector $\\vec{b}$ está fuera del plano generado por $\\vec{v}_1$ y $\\vec{v}_2$).</p>
+              `;
+            }
+            renderMathInElement(out, { delimiters: [{left: '$', right: '$', display: false}] });
+          };
+          calcCL15();
+        },
+        quiz: [
+          {
+            q: 'En $\\mathbb{R}[x]$, el polinomio $p(x) = x^2 - x + 1$ es combinación lineal de $q(x) = (x-1)^2$ y $h(x) = x$ con escalares:',
+            options: ['$\\alpha_1 = 1, \\alpha_2 = 1$', '$\\alpha_1 = 1, \\alpha_2 = -1$', '$\\alpha_1 = 2, \\alpha_2 = 1$'],
+            answer: 0,
+            explanation: '$1(x - 1)^2 + 1(x) = (x^2 - 2x + 1) + x = x^2 - x + 1$.'
+          },
+          {
+            q: '¿Qué objeto geométrico representa $\\langle (1,-1,2), (0,1,-1) \\rangle$ en $\\mathbb{R}^3$?',
+            options: ['Un punto en el origen', 'Una recta que pasa por el origen', 'Un plano que pasa por el origen'],
+            answer: 2,
+            explanation: 'Como son dos vectores no colineales en $\\mathbb{R}^3$, todas sus combinaciones lineales forman un plano que contiene al origen.'
+          }
+        ]
+      },
+
+      16: {
+        num: 16,
+        unit: 'Unidad 2: Espacios Vectoriales y Bases',
+        title: 'Independencia Lineal',
+        subtitle: 'Criterios de independencia y dependencia lineal en ℝⁿ, polinomios y matrices.',
+        tags: ['Linealmente Independiente', 'Linealmente Dependiente', 'Determinantes'],
+        theory: `
+          <div class="space-y-4">
+            <div class="p-4 rounded-2xl bg-lavender-50/70 border border-lavender-200">
+              <h4 class="font-bold text-lavender-900 text-sm mb-1.5">Definición Formal (L.I. vs L.D.)</h4>
+              <p class="text-xs text-slate-700 leading-relaxed mb-2">
+                Los vectores $u_1, u_2, \\dots, u_n \\in V$ son <strong>linealmente independientes (L.I.)</strong> si la única solución a la ecuación homogénea es la trivial:
+              </p>
+              <div class="bg-white p-2.5 rounded-xl border border-lavender-100 text-center">
+                $$\\alpha_1 u_1 + \\alpha_2 u_2 + \\dots + \\alpha_n u_n = 0_V \\implies \\alpha_1 = \\alpha_2 = \\dots = \\alpha_n = 0$$
+              </div>
+              <p class="text-xs text-slate-700 mt-2">
+                Si existen escalares $\\alpha_i$ <strong>no todos nulos</strong> que satisfacen la igualdad, el conjunto es <strong>linealmente dependiente (L.D.)</strong>.
+              </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+              <div class="p-3.5 rounded-xl bg-white border border-slate-200 space-y-1">
+                <p class="font-bold text-slate-800">Propiedades Rápidas</p>
+                <p>• Todo conjunto que contiene al vector nulo $0_V$ es <strong>L.D.</strong></p>
+                <p>• Un conjunto con un único vector $\\{v\\}$ es L.I. $\\iff v \\neq 0_V$.</p>
+                <p>• Si $Y \\subset X$ y $X$ es L.I., entonces $Y$ es L.I.</p>
+              </div>
+              <div class="p-3.5 rounded-xl bg-sky-50/70 border border-sky-200 space-y-1">
+                <p class="font-bold text-sky-900">Criterio del Determinante en $\\mathbb{R}^n$</p>
+                <p>Un conjunto de $n$ vectores en $\\mathbb{R}^n$ es <strong>L.I.</strong> si y solo si el determinante de la matriz formada por ellos (como filas o columnas) es <strong>distinto de cero</strong> ($\\det(A) \\neq 0$).</p>
+              </div>
+            </div>
+          </div>
+        `,
+        example: `
+          <p class="text-sm text-slate-700 mb-3">
+            <strong>Problema (Apuntes MAT061):</strong> ¿Para qué valores de $k \\in \\mathbb{R}$ el conjunto $B = \\{(2,1,0), (1,k,3), (0,2,-4)\\} \\subseteq \\mathbb{R}^3$ es linealmente independiente?
+          </p>
+          <div class="space-y-2 text-xs sm:text-sm text-slate-700 bg-slate-50 p-4 rounded-2xl border border-slate-200/70">
+            <p><strong>Paso 1:</strong> Como tenemos $3$ vectores en $\\mathbb{R}^3$, formamos la matriz con ellos y calculamos su determinante:</p>
+            <p>$$\\det(A) = \\begin{vmatrix} 2 & 1 & 0 \\\\ 1 & k & 3 \\\\ 0 & 2 & -4 \\end{vmatrix} = 2(-4k - 6) - 1(-4 - 0) = -8k - 12 + 4 = -8k - 8$$</p>
+            <p><strong>Paso 2:</strong> Exigimos $\\det(A) \\neq 0$ para que sea L.I.:</p>
+            <p>$$-8k - 8 \\neq 0 \\implies k \\neq -1$$</p>
+            <p>Por lo tanto, $B$ es L.I. para todo $k \\in \\mathbb{R} \\setminus \\{-1\\}$.</p>
+          </div>
+        `,
+        interactiveTitle: 'Analizador de Independencia Lineal en ℝ³ (3 Vectores)',
+        interactiveHTML: `
+          <div class="space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <span class="text-xs font-bold text-slate-700">Vector $\\vec{v}_1$</span>
+                <div class="grid grid-cols-3 gap-1.5 mt-1.5">
+                  <input id="li16_1x" type="number" value="1" oninput="calcLI16()" class="px-2 py-1.5 bg-white border border-slate-300 rounded-lg font-mono text-xs text-center">
+                  <input id="li16_1y" type="number" value="1" oninput="calcLI16()" class="px-2 py-1.5 bg-white border border-slate-300 rounded-lg font-mono text-xs text-center">
+                  <input id="li16_1z" type="number" value="0" oninput="calcLI16()" class="px-2 py-1.5 bg-white border border-slate-300 rounded-lg font-mono text-xs text-center">
+                </div>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <span class="text-xs font-bold text-slate-700">Vector $\\vec{v}_2$</span>
+                <div class="grid grid-cols-3 gap-1.5 mt-1.5">
+                  <input id="li16_2x" type="number" value="1" oninput="calcLI16()" class="px-2 py-1.5 bg-white border border-slate-300 rounded-lg font-mono text-xs text-center">
+                  <input id="li16_2y" type="number" value="0" oninput="calcLI16()" class="px-2 py-1.5 bg-white border border-slate-300 rounded-lg font-mono text-xs text-center">
+                  <input id="li16_2z" type="number" value="1" oninput="calcLI16()" class="px-2 py-1.5 bg-white border border-slate-300 rounded-lg font-mono text-xs text-center">
+                </div>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <span class="text-xs font-bold text-slate-700">Vector $\\vec{v}_3$</span>
+                <div class="grid grid-cols-3 gap-1.5 mt-1.5">
+                  <input id="li16_3x" type="number" value="0" oninput="calcLI16()" class="px-2 py-1.5 bg-white border border-slate-300 rounded-lg font-mono text-xs text-center">
+                  <input id="li16_3y" type="number" value="1" oninput="calcLI16()" class="px-2 py-1.5 bg-white border border-slate-300 rounded-lg font-mono text-xs text-center">
+                  <input id="li16_3z" type="number" value="1" oninput="calcLI16()" class="px-2 py-1.5 bg-white border border-slate-300 rounded-lg font-mono text-xs text-center">
+                </div>
+              </div>
+            </div>
+            <div id="outLI16" class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs sm:text-sm"></div>
+          </div>
+        `,
+        initInteractive: () => {
+          window.calcLI16 = () => {
+            const m = [
+              ['1x', '1y', '1z'].map(k => parseFloat(document.getElementById('li16_' + k).value) || 0),
+              ['2x', '2y', '2z'].map(k => parseFloat(document.getElementById('li16_' + k).value) || 0),
+              ['3x', '3y', '3z'].map(k => parseFloat(document.getElementById('li16_' + k).value) || 0)
+            ];
+            const d = window.det3 ? window.det3(m) : (
+              m[0][0]*(m[1][1]*m[2][2]-m[1][2]*m[2][1]) -
+              m[0][1]*(m[1][0]*m[2][2]-m[1][2]*m[2][0]) +
+              m[0][2]*(m[1][0]*m[2][1]-m[1][1]*m[2][0])
+            );
+            const out = document.getElementById('outLI16');
+            if (Math.abs(d) > 1e-9) {
+              out.innerHTML = `
+                <div class="text-emerald-700 font-bold">✅ Conjunto Linealmente Independiente (L.I.)</div>
+                <p class="text-xs text-slate-700 mt-1">Determinante $\\det(A) = ${fmt(d)} \\neq 0$. La única solución a $\\alpha_1\\vec{v}_1 + \\alpha_2\\vec{v}_2 + \\alpha_3\\vec{v}_3 = \\vec{0}$ es $\\alpha_1 = \\alpha_2 = \\alpha_3 = 0$. Además, forman una base de $\\mathbb{R}^3$.</p>
+              `;
+            } else {
+              out.innerHTML = `
+                <div class="text-rose-700 font-bold">⚠️ Conjunto Linealmente Dependiente (L.D.)</div>
+                <p class="text-xs text-slate-700 mt-1">Determinante $\\det(A) = 0$. Existen infinitas combinaciones lineales no triviales que dan el vector nulo (al menos un vector es combinación lineal de los otros).</p>
+              `;
+            }
+            renderMathInElement(out, { delimiters: [{left: '$', right: '$', display: false}] });
+          };
+          calcLI16();
+        },
+        quiz: [
+          {
+            q: '¿Cuál de los siguientes conjuntos es linealmente dependiente en $\\mathbb{R}^2$?',
+            options: [
+              '$\\{(1, 0), (0, 1)\\}$',
+              '$\\{(1, 2), (3, 4)\\}$',
+              '$\\{(1, 0), (0, 1), (1, 2)\\}$'
+            ],
+            answer: 2,
+            explanation: 'Cualquier conjunto en $\\mathbb{R}^2$ con más de $2$ vectores es automáticamente linealmente dependiente.'
+          },
+          {
+            q: 'En $\\mathbb{R}_3[x]$, el conjunto $C = \\{2,\\; 2+3x,\\; 2+3x+4x^2,\\; 2+3x+4x^2+5x^3\\}$ es:',
+            options: ['Linealmente independiente', 'Linealmente dependiente', 'No pertenece a $\\mathbb{R}_3[x]$'],
+            answer: 0,
+            explanation: 'Sus grados son distintos ($0, 1, 2, 3$), formando una matriz triangular de coeficientes con diagonal $(2,3,4,5)$, cuyo determinante es $120 \\neq 0$.'
+          }
+        ]
+      },
+
+      17: {
+        num: 17,
+        unit: 'Unidad 2: Espacios Vectoriales y Bases',
+        title: 'Base y Dimensión',
+        subtitle: 'Conjuntos generadores minimalmente independientes, vector de coordenadas y dimensión.',
+        tags: ['Base de V', 'Dimensión dim(V)', 'Vector de Coordenadas'],
+        theory: `
+          <div class="space-y-4">
+            <div class="p-4 rounded-2xl bg-lavender-50/70 border border-lavender-200">
+              <h4 class="font-bold text-lavender-900 text-sm mb-1.5">Definición de Base y Dimensión</h4>
+              <p class="text-xs text-slate-700 leading-relaxed mb-2">
+                Un subconjunto finito $\\mathcal{B} = \\{v_1, \\dots, v_n\\} \\subset V$ es una <strong>base</strong> del espacio vectorial $V$ si cumple simultáneamente:
+              </p>
+              <div class="bg-white p-2.5 rounded-xl border border-lavender-100 text-center text-xs sm:text-sm">
+                $$1)\\; \\operatorname{Gen}(\\mathcal{B}) = V \\qquad \\text{y} \\qquad 2)\\; \\mathcal{B} \\text{ es linealmente independiente}$$
+              </div>
+              <p class="text-xs text-slate-700 mt-2">
+                Toda base de un mismo espacio $V$ tiene el mismo número de vectores $n$, llamado <strong>dimensión</strong> de $V$: $\\dim(V) = n$ (y $\\dim(\\{0_V\\}) = 0$).
+              </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+              <div class="p-3.5 rounded-xl bg-white border border-slate-200 space-y-1">
+                <p class="font-bold text-slate-800">Dimensiones Canónicas</p>
+                <p>• $\\dim(\\mathbb{R}^n) = n$</p>
+                <p>• $\\dim(\\mathbb{R}_n[x]) = n + 1$ (base $\\{1, x, \\dots, x^n\\}$)</p>
+                <p>• $\\dim(M_{m\\times n}(\\mathbb{R})) = m \\cdot n$</p>
+              </div>
+              <div class="p-3.5 rounded-xl bg-sky-50/70 border border-sky-200 space-y-1">
+                <p class="font-bold text-sky-900">Vector de $\\mathcal{B}$-coordenadas</p>
+                <p>Si $v = \\alpha_1 v_1 + \\dots + \\alpha_n v_n$, los escalares $\\alpha_i$ son <strong>únicos</strong> y definen el vector de coordenadas:</p>
+                <p class="font-mono text-center pt-1">$[v]_{\\mathcal{B}} = (\\alpha_1, \\alpha_2, \\dots, \\alpha_n)^T \\in \\mathbb{R}^n$</p>
+              </div>
+            </div>
+          </div>
+        `,
+        example: `
+          <p class="text-sm text-slate-700 mb-3">
+            <strong>Problema (Apuntes MAT061):</strong> Sea $V = \\mathbb{R}_3[x]$, $\\mathcal{B} = \\{4,\\; x - 5,\\; x^2,\\; 3 + 2x^3\\}$ y $p(x) = 4 + 3x^2 - x^3$. Determine $[p(x)]_{\\mathcal{B}}$.
+          </p>
+          <div class="space-y-2 text-xs sm:text-sm text-slate-700 bg-slate-50 p-4 rounded-2xl border border-slate-200/70">
+            <p><strong>Paso 1:</strong> Buscamos $\\alpha_1, \\alpha_2, \\alpha_3, \\alpha_4 \\in \\mathbb{R}$ tales que:</p>
+            <p>$$\\alpha_1(4) + \\alpha_2(x - 5) + \\alpha_3(x^2) + \\alpha_4(3 + 2x^3) = 4 + 3x^2 - x^3$$</p>
+            <p><strong>Paso 2:</strong> Igualamos coeficientes por potencia de $x$:</p>
+            <p>• $x^3$: $2\\alpha_4 = -1 \\implies \\alpha_4 = -\\frac{1}{2}$</p>
+            <p>• $x^2$: $\\alpha_3 = 3$</p>
+            <p>• $x^1$: $\\alpha_2 = 0$</p>
+            <p>• $x^0$: $4\\alpha_1 - 5(0) + 3\\left(-\\frac{1}{2}\\right) = 4 \\implies 4\\alpha_1 = \\frac{11}{2} \\implies \\alpha_1 = \\frac{11}{8}$</p>
+            <p><strong>Resultado:</strong> $[p(x)]_{\\mathcal{B}} = \\left(\\frac{11}{8},\\; 0,\\; 3,\\; -\\frac{1}{2}\\right)^T$.</p>
+          </div>
+        `,
+        interactiveTitle: 'Calculadora de Coordenadas $[v]_{\\mathcal{B}}$ en $\\mathbb{R}^2$',
+        interactiveHTML: `
+          <div class="space-y-4">
+            <p class="text-xs text-slate-600">Dada una base $\\mathcal{B} = \\{\\vec{v}_1, \\vec{v}_2\\}$ de $\\mathbb{R}^2$ y un vector $\\vec{v}$, calcula su vector de coordenadas $[\\vec{v}]_{\\mathcal{B}}$:</p>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <span class="text-xs font-bold text-slate-700">Base $\\vec{v}_1$</span>
+                <div class="grid grid-cols-2 gap-1.5 mt-1.5">
+                  <input id="b17_1x" type="number" value="1" oninput="calcCoord17()" class="px-2 py-1.5 bg-white border border-slate-300 rounded-lg font-mono text-xs text-center">
+                  <input id="b17_1y" type="number" value="2" oninput="calcCoord17()" class="px-2 py-1.5 bg-white border border-slate-300 rounded-lg font-mono text-xs text-center">
+                </div>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <span class="text-xs font-bold text-slate-700">Base $\\vec{v}_2$</span>
+                <div class="grid grid-cols-2 gap-1.5 mt-1.5">
+                  <input id="b17_2x" type="number" value="3" oninput="calcCoord17()" class="px-2 py-1.5 bg-white border border-slate-300 rounded-lg font-mono text-xs text-center">
+                  <input id="b17_2y" type="number" value="4" oninput="calcCoord17()" class="px-2 py-1.5 bg-white border border-slate-300 rounded-lg font-mono text-xs text-center">
+                </div>
+              </div>
+              <div class="p-3 rounded-xl bg-lavender-50 border border-lavender-200">
+                <span class="text-xs font-bold text-lavender-800">Vector $\\vec{v}$</span>
+                <div class="grid grid-cols-2 gap-1.5 mt-1.5">
+                  <input id="b17_vx" type="number" value="5" oninput="calcCoord17()" class="px-2 py-1.5 bg-white border border-lavender-300 rounded-lg font-mono text-xs text-center">
+                  <input id="b17_vy" type="number" value="8" oninput="calcCoord17()" class="px-2 py-1.5 bg-white border border-lavender-300 rounded-lg font-mono text-xs text-center">
+                </div>
+              </div>
+            </div>
+            <div id="outCoord17" class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs sm:text-sm"></div>
+          </div>
+        `,
+        initInteractive: () => {
+          window.calcCoord17 = () => {
+            const v1 = [parseFloat(document.getElementById('b17_1x').value) || 0, parseFloat(document.getElementById('b17_1y').value) || 0];
+            const v2 = [parseFloat(document.getElementById('b17_2x').value) || 0, parseFloat(document.getElementById('b17_2y').value) || 0];
+            const v = [parseFloat(document.getElementById('b17_vx').value) || 0, parseFloat(document.getElementById('b17_vy').value) || 0];
+            const det = v1[0] * v2[1] - v1[1] * v2[0];
+            const out = document.getElementById('outCoord17');
+            if (Math.abs(det) < 1e-9) {
+              out.innerHTML = `<span class="text-rose-700 font-semibold">⚠️ $\\{\\vec{v}_1, \\vec{v}_2\\}$ NO es una base de $\\mathbb{R}^2$ (son L.D., $\\det = 0$).</span>`;
+              renderMathInElement(out, { delimiters: [{left: '$', right: '$', display: false}] });
+              return;
+            }
+            const a1 = (v[0] * v2[1] - v[1] * v2[0]) / det;
+            const a2 = (v1[0] * v[1] - v1[1] * v[0]) / det;
+            out.innerHTML = `
+              <div class="font-bold text-lavender-900">Vector de coordenadas: $[\\vec{v}]_{\\mathcal{B}} = (${fmt(a1)},\\; ${fmt(a2)})^T$</div>
+              <p class="text-xs text-slate-600 mt-1">Verificación: $(${fmt(a1)})(${v1[0]}, ${v1[1]}) + (${fmt(a2)})(${v2[0]}, ${v2[1]}) = (${fmt(v[0])}, ${fmt(v[1])})$.</p>
+            `;
+            renderMathInElement(out, { delimiters: [{left: '$', right: '$', display: false}] });
+          };
+          calcCoord17();
+        },
+        quiz: [
+          {
+            q: '¿Cuál es la dimensión del espacio vectorial de matrices $M_{2\\times 3}(\\mathbb{R})$?',
+            options: ['$5$', '$6$', '$3$'],
+            answer: 1,
+            explanation: 'Una matriz $2\\times 3$ tiene $2 \\times 3 = 6$ entradas independientes, por lo que su base canónica tiene $6$ matrices y $\\dim(M_{2\\times 3}(\\mathbb{R})) = 6$.'
+          },
+          {
+            q: 'Si $\\dim(V) = 4$ y $B \\subset V$ es un conjunto linealmente independiente de $4$ vectores, entonces:',
+            options: ['No se puede saber si genera a $V$.', '$B$ es automáticamente una base de $V$.', '$B$ es linealmente dependiente.'],
+            answer: 1,
+            explanation: 'Por proposición: en un espacio de dimensión finita $n$, todo conjunto L.I. de $n$ elementos genera a $V$ y por tanto es base.'
+          }
+        ]
+      },
+
+      18: {
+        num: 18,
+        unit: 'Unidad 2: Espacios Vectoriales y Bases',
+        title: 'Cambio de Bases',
+        subtitle: 'Matriz de transición entre bases ordenadas y transformación de coordenadas.',
+        tags: ['Matriz Cambio de Base', 'Coordenadas', 'Invertibilidad'],
+        theory: `
+          <div class="space-y-4">
+            <div class="p-4 rounded-2xl bg-lavender-50/70 border border-lavender-200">
+              <h4 class="font-bold text-lavender-900 text-sm mb-1.5">Matriz de Transición (o de Cambio de Base)</h4>
+              <p class="text-xs text-slate-700 leading-relaxed mb-2">
+                Sean $\\mathcal{B} = \\{u_1, \\dots, u_n\\}$ y $\\mathcal{B}' = \\{w_1, \\dots, w_n\\}$ dos bases ordenadas de $V$. La <strong>matriz de cambio de base de $\\mathcal{B}$ a $\\mathcal{B}'$</strong>, denotada $P_{\\mathcal{B} \\to \\mathcal{B}'}$, tiene por columnas las coordenadas de los vectores de $\\mathcal{B}$ expresados en la base $\\mathcal{B}'$:
+              </p>
+              <div class="bg-white p-2.5 rounded-xl border border-lavender-100 text-center">
+                $$P_{\\mathcal{B} \\to \\mathcal{B}'} = \\Big( [u_1]_{\\mathcal{B}'} \\;\\Big|\\; [u_2]_{\\mathcal{B}'} \\;\\Big|\\; \\dots \\;\\Big|\\; [u_n]_{\\mathcal{B}'} \\Big), \\qquad [v]_{\\mathcal{B}'} = P_{\\mathcal{B} \\to \\mathcal{B}'} [v]_{\\mathcal{B}}$$
+              </div>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-sky-50/70 border border-sky-200 text-xs text-sky-900 space-y-1">
+              <p><strong>Propiedades clave:</strong></p>
+              <p>• Toda matriz de cambio de base $P_{\\mathcal{B} \\to \\mathcal{B}'}$ es <strong>invertible</strong> y cumple $(P_{\\mathcal{B} \\to \\mathcal{B}'})^{-1} = P_{\\mathcal{B}' \\to \\mathcal{B}}$.</p>
+              <p>• En $\\mathbb{R}^n$, si $C$ es la base canónica, $P_{\\mathcal{B} \\to C}$ es simplemente la matriz cuyas columnas son los vectores de $\\mathcal{B}$, y $P_{\\mathcal{B} \\to \\mathcal{B}'} = (P_{\\mathcal{B}' \\to C})^{-1} P_{\\mathcal{B} \\to C}$.</p>
+            </div>
+          </div>
+        `,
+        example: `
+          <p class="text-sm text-slate-700 mb-3">
+            <strong>Problema:</strong> En $\\mathbb{R}^2$, considere las bases $\\mathcal{B} = \\{(1,0), (0,1)\\}$ (canónica) y $\\mathcal{B}' = \\{(1,1), (1,-1)\\}$. Halle $P_{\\mathcal{B} \\to \\mathcal{B}'}$ y $[v]_{\\mathcal{B}'}$ para $v = (4, 2)$.
+          </p>
+          <div class="space-y-2 text-xs sm:text-sm text-slate-700 bg-slate-50 p-4 rounded-2xl border border-slate-200/70">
+            <p><strong>Paso 1:</strong> La matriz de $\\mathcal{B}'$ a la canónica $\\mathcal{B}$ es $P_{\\mathcal{B}' \\to \\mathcal{B}} = \\begin{pmatrix} 1 & 1 \\\\ 1 & -1 \\end{pmatrix}$.</p>
+            <p><strong>Paso 2:</strong> Invertimos para obtener $P_{\\mathcal{B} \\to \\mathcal{B}'}$:</p>
+            <p>$$P_{\\mathcal{B} \\to \\mathcal{B}'} = \\begin{pmatrix} 1 & 1 \\\\ 1 & -1 \\end{pmatrix}^{-1} = -\\frac{1}{2}\\begin{pmatrix} -1 & -1 \\\\ -1 & 1 \\end{pmatrix} = \\begin{pmatrix} 1/2 & 1/2 \\\\ 1/2 & -1/2 \\end{pmatrix}$$</p>
+            <p><strong>Paso 3:</strong> Calculamos $[v]_{\\mathcal{B}'} = \\begin{pmatrix} 1/2 & 1/2 \\\\ 1/2 & -1/2 \\end{pmatrix} \\begin{pmatrix} 4 \\\\ 2 \\end{pmatrix} = \\begin{pmatrix} 3 \\\\ 1 \\end{pmatrix}$. En efecto: $3(1,1) + 1(1,-1) = (4,2)$.</p>
+          </div>
+        `,
+        interactiveTitle: 'Calculadora de Matriz de Cambio de Base en ℝ²',
+        interactiveHTML: `
+          <div class="space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                <span class="text-xs font-bold text-slate-800">Base de partida $\\mathcal{B} = \\{u_1, u_2\\}$</span>
+                <div class="grid grid-cols-2 gap-2 text-xs">
+                  <div>$u_1$: <input id="cb18_u1x" type="number" value="1" oninput="calcCB18()" class="w-14 px-2 py-1 bg-white border rounded-lg font-mono text-center"> <input id="cb18_u1y" type="number" value="2" oninput="calcCB18()" class="w-14 px-2 py-1 bg-white border rounded-lg font-mono text-center"></div>
+                  <div>$u_2$: <input id="cb18_u2x" type="number" value="0" oninput="calcCB18()" class="w-14 px-2 py-1 bg-white border rounded-lg font-mono text-center"> <input id="cb18_u2y" type="number" value="1" oninput="calcCB18()" class="w-14 px-2 py-1 bg-white border rounded-lg font-mono text-center"></div>
+                </div>
+              </div>
+              <div class="p-3 rounded-xl bg-lavender-50/70 border border-lavender-200 space-y-2">
+                <span class="text-xs font-bold text-lavender-900">Base de llegada $\\mathcal{B}' = \\{w_1, w_2\\}$</span>
+                <div class="grid grid-cols-2 gap-2 text-xs">
+                  <div>$w_1$: <input id="cb18_w1x" type="number" value="1" oninput="calcCB18()" class="w-14 px-2 py-1 bg-white border rounded-lg font-mono text-center"> <input id="cb18_w1y" type="number" value="1" oninput="calcCB18()" class="w-14 px-2 py-1 bg-white border rounded-lg font-mono text-center"></div>
+                  <div>$w_2$: <input id="cb18_w2x" type="number" value="1" oninput="calcCB18()" class="w-14 px-2 py-1 bg-white border rounded-lg font-mono text-center"> <input id="cb18_w2y" type="number" value="-1" oninput="calcCB18()" class="w-14 px-2 py-1 bg-white border rounded-lg font-mono text-center"></div>
+                </div>
+              </div>
+            </div>
+            <div id="outCB18" class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs sm:text-sm"></div>
+          </div>
+        `,
+        initInteractive: () => {
+          window.calcCB18 = () => {
+            const B = [
+              [parseFloat(document.getElementById('cb18_u1x').value) || 0, parseFloat(document.getElementById('cb18_u2x').value) || 0],
+              [parseFloat(document.getElementById('cb18_u1y').value) || 0, parseFloat(document.getElementById('cb18_u2y').value) || 0]
+            ];
+            const Bp = [
+              [parseFloat(document.getElementById('cb18_w1x').value) || 0, parseFloat(document.getElementById('cb18_w2x').value) || 0],
+              [parseFloat(document.getElementById('cb18_w1y').value) || 0, parseFloat(document.getElementById('cb18_w2y').value) || 0]
+            ];
+            const detB = B[0][0]*B[1][1] - B[0][1]*B[1][0];
+            const detBp = Bp[0][0]*Bp[1][1] - Bp[0][1]*Bp[1][0];
+            const out = document.getElementById('outCB18');
+            if (Math.abs(detB) < 1e-9 || Math.abs(detBp) < 1e-9) {
+              out.innerHTML = `<span class="text-rose-700 font-semibold">⚠️ Ambos conjuntos deben ser bases válidas de $\\mathbb{R}^2$ (determinante no nulo).</span>`;
+              renderMathInElement(out, { delimiters: [{left: '$', right: '$', display: false}] });
+              return;
+            }
+            // inv(Bp) * B
+            const invBp = [
+              [Bp[1][1] / detBp, -Bp[0][1] / detBp],
+              [-Bp[1][0] / detBp, Bp[0][0] / detBp]
+            ];
+            const P = [
+              [invBp[0][0]*B[0][0] + invBp[0][1]*B[1][0], invBp[0][0]*B[0][1] + invBp[0][1]*B[1][1]],
+              [invBp[1][0]*B[0][0] + invBp[1][1]*B[1][0], invBp[1][0]*B[0][1] + invBp[1][1]*B[1][1]]
+            ];
+            out.innerHTML = `
+              <div class="font-bold text-slate-800 mb-1">Matriz de cambio de base $P_{\\mathcal{B} \\to \\mathcal{B}'}$:</div>
+              <div class="font-mono text-sm bg-white inline-block px-4 py-2 rounded-xl border border-slate-200">
+                [ ${fmt(P[0][0])} &nbsp;&nbsp; ${fmt(P[0][1])} ]<br>
+                [ ${fmt(P[1][0])} &nbsp;&nbsp; ${fmt(P[1][1])} ]
+              </div>
+              <p class="text-xs text-slate-600 mt-2">Permite convertir cualquier vector de coordenadas mediante $[v]_{\\mathcal{B}'} = P_{\\mathcal{B} \\to \\mathcal{B}'} [v]_{\\mathcal{B}}$.</p>
+            `;
+            renderMathInElement(out, { delimiters: [{left: '$', right: '$', display: false}] });
+          };
+          calcCB18();
+        },
+        quiz: [
+          {
+            q: 'Si $P$ es la matriz de cambio de base de $\\mathcal{B}_1$ a $\\mathcal{B}_2$, entonces la matriz de cambio de base de $\\mathcal{B}_2$ a $\\mathcal{B}_1$ es:',
+            options: ['$P^T$', '$P^{-1}$', '$-P$'],
+            answer: 1,
+            explanation: 'Deshacer el cambio de coordenadas corresponde a multiplicar por la matriz inversa $P^{-1}$.'
+          },
+          {
+            q: '¿Qué contienen las columnas de la matriz $P_{\\mathcal{B} \\to \\mathcal{B}\'}$?',
+            options: [
+              'Los vectores de $\\mathcal{B}\'$ escritos en la base $\\mathcal{B}$.',
+              'Los vectores de $\\mathcal{B}$ escritos en la base $\\mathcal{B}\'$.',
+              'Los valores propios de la matriz.'
+            ],
+            answer: 1,
+            explanation: 'La columna $j$ de $P_{\\mathcal{B}\\to\\mathcal{B}\'}$ es $[u_j]_{\\mathcal{B}\'}$, las coordenadas del $j$-ésimo vector de $\\mathcal{B}$ en $\\mathcal{B}\'$.'
+          }
+        ]
+      },
+
+      19: {
+        num: 19,
+        unit: 'Unidad 2: Espacios Vectoriales y Bases',
+        title: 'Rango, Nulidad, Espacio Fila y Espacio Columna',
+        subtitle: 'Subespacios fundamentales asociados a una matriz y el Teorema del Rango-Nulidad.',
+        tags: ['Rango rg(A)', 'Nulidad nul(A)', 'Teorema Rango-Nulidad'],
+        theory: `
+          <div class="space-y-4">
+            <div class="p-4 rounded-2xl bg-lavender-50/70 border border-lavender-200">
+              <h4 class="font-bold text-lavender-900 text-sm mb-1.5">Subespacios Asociados a $A \\in M_{m\\times n}(\\mathbb{R})$</h4>
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-xs my-2">
+                <div class="bg-white p-3 rounded-xl border border-lavender-100">
+                  <span class="font-bold text-lavender-800">Espacio Fila $\\operatorname{Fil}(A)$</span>
+                  <p class="mt-1 text-slate-600">Subespacio de $\\mathbb{R}^n$ generado por las filas de $A$.</p>
+                </div>
+                <div class="bg-white p-3 rounded-xl border border-lavender-100">
+                  <span class="font-bold text-lavender-800">Espacio Columna $\\operatorname{Col}(A)$</span>
+                  <p class="mt-1 text-slate-600">Subespacio de $\\mathbb{R}^m$ generado por las columnas de $A$.</p>
+                </div>
+                <div class="bg-white p-3 rounded-xl border border-lavender-100">
+                  <span class="font-bold text-lavender-800">Espacio Nulo $\\operatorname{Nul}(A)$</span>
+                  <p class="mt-1 text-slate-600">$\\{x \\in \\mathbb{R}^n : Ax = 0\\} \\le \\mathbb{R}^n$.</p>
+                </div>
+              </div>
+              <div class="bg-white p-3 rounded-xl border border-lavender-200 text-center">
+                <span class="text-xs font-bold text-lavender-900 uppercase">Teorema de la Dimensión (Rango-Nulidad)</span>
+                $$\\operatorname{rg}(A) + \\operatorname{nul}(A) = n \\quad (\\text{número de columnas de } A)$$
+              </div>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-white border border-slate-200 text-xs text-slate-700">
+              <strong>Nota clave:</strong> $\\dim(\\operatorname{Fil}(A)) = \\dim(\\operatorname{Col}(A)) = \\operatorname{rg}(A)$ (número de pivotes en la forma escalonada). Además, $\\operatorname{nul}(A) = \\dim(\\operatorname{Nul}(A))$ corresponde al número de <strong>variables libres</strong> del sistema homogéneo $Ax = 0$.
+            </div>
+          </div>
+        `,
+        example: `
+          <p class="text-sm text-slate-700 mb-3">
+            <strong>Problema:</strong> Sea $A = \\begin{pmatrix} 1 & 2 & 1 & 3 \\\\ 2 & 4 & 3 & 8 \\\\ 1 & 2 & 2 & 5 \\end{pmatrix}$. Determine $\\operatorname{rg}(A)$, $\\operatorname{nul}(A)$ y una base para $\\operatorname{Nul}(A)$.
+          </p>
+          <div class="space-y-2 text-xs sm:text-sm text-slate-700 bg-slate-50 p-4 rounded-2xl border border-slate-200/70">
+            <p><strong>Paso 1:</strong> Escalonamos $A$ mediante operaciones fila ($F_2 \\leftarrow F_2 - 2F_1$, $F_3 \\leftarrow F_3 - F_1$, luego $F_3 \\leftarrow F_3 - F_2$):</p>
+            <p>$$A \\sim \\begin{pmatrix} 1 & 2 & 1 & 3 \\\\ 0 & 0 & 1 & 2 \\\\ 0 & 0 & 0 & 0 \\end{pmatrix} \\sim \\begin{pmatrix} 1 & 2 & 0 & 1 \\\\ 0 & 0 & 1 & 2 \\\\ 0 & 0 & 0 & 0 \\end{pmatrix}$$</p>
+            <p><strong>Paso 2:</strong> Hay $2$ pivotes (columnas 1 y 3), luego $\\operatorname{rg}(A) = 2$. Como $n = 4$, $\\operatorname{nul}(A) = 4 - 2 = 2$.</p>
+            <p><strong>Paso 3:</strong> Variables libres $x_2 = s, x_4 = t \\implies x_1 = -2s - t,\\; x_3 = -2t$. Una base de $\\operatorname{Nul}(A)$ es $\\{(-2,1,0,0)^T, (-1,0,-2,1)^T\\}$.</p>
+          </div>
+        `,
+        interactiveTitle: 'Calculadora de Rango, Nulidad y Forma Escalonada (RREF)',
+        interactiveHTML: `
+          <div class="space-y-3">
+            <p class="text-xs text-slate-600">Edita la matriz $A \\in M_{3\\times 4}(\\mathbb{R})$ para calcular su forma escalonada reducida, rango y nulidad:</p>
+            <div id="rref19Inputs" class="grid grid-cols-4 gap-2 max-w-md"></div>
+            <div id="outRref19" class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs sm:text-sm"></div>
+          </div>
+        `,
+        initInteractive: () => {
+          const def = [
+            [1, 2, 1, 3],
+            [2, 4, 3, 8],
+            [1, 2, 2, 5]
+          ];
+          const container = document.getElementById('rref19Inputs');
+          container.innerHTML = def.map((row, r) =>
+            row.map((val, c) => `<input id="r19_${r}_${c}" type="number" value="${val}" oninput="calcRref19()" class="px-2 py-1.5 bg-white border border-slate-300 rounded-lg font-mono text-xs text-center">`).join('')
+          ).join('');
+
+          window.calcRref19 = () => {
+            const M = [];
+            for (let r = 0; r < 3; r++) {
+              const row = [];
+              for (let c = 0; c < 4; c++) row.push(parseFloat(document.getElementById(`r19_${r}_${c}`).value) || 0);
+              M.push(row);
+            }
+            // RREF
+            let lead = 0;
+            const rows = 3, cols = 4;
+            const pivots = [];
+            for (let r = 0; r < rows; r++) {
+              if (cols <= lead) break;
+              let i = r;
+              while (Math.abs(M[i][lead]) < 1e-9) {
+                i++;
+                if (rows === i) {
+                  i = r;
+                  lead++;
+                  if (cols === lead) break;
+                }
+              }
+              if (cols === lead) break;
+              [M[i], M[r]] = [M[r], M[i]];
+              const lv = M[r][lead];
+              M[r] = M[r].map(x => x / lv);
+              for (let j = 0; j < rows; j++) {
+                if (j !== r) {
+                  const sub = M[j][lead];
+                  M[j] = M[j].map((x, k) => x - sub * M[r][k]);
+                }
+              }
+              pivots.push(lead + 1);
+              lead++;
+            }
+            const rg = pivots.length;
+            const nul = 4 - rg;
+            const out = document.getElementById('outRref19');
+            out.innerHTML = `
+              <div class="flex flex-wrap gap-3 mb-2">
+                <span class="px-3 py-1 rounded-lg bg-lavender-100 text-lavender-900 font-bold text-xs">Rango $\\operatorname{rg}(A) = ${rg}$</span>
+                <span class="px-3 py-1 rounded-lg bg-sky-100 text-sky-900 font-bold text-xs">Nulidad $\\operatorname{nul}(A) = ${nul}$</span>
+                <span class="px-3 py-1 rounded-lg bg-emerald-100 text-emerald-900 font-semibold text-xs">${rg} + ${nul} = 4 = n ✓</span>
+              </div>
+              <div class="text-xs font-semibold text-slate-700 mb-1">Forma Escalonada Reducida (RREF):</div>
+              <div class="font-mono text-xs bg-white p-2.5 rounded-xl border border-slate-200 inline-block">
+                ${M.map(r => '[ ' + r.map(v => fmt(v).padStart(5, ' ')).join(' ') + ' ]').join('<br>')}
+              </div>
+              <p class="text-xs text-slate-600 mt-1.5">Columnas pivote (base de $\\operatorname{Col}(A)$): ${pivots.length ? pivots.map(p => 'Col ' + p).join(', ') : 'Ninguna'}.</p>
+            `;
+            renderMathInElement(out, { delimiters: [{left: '$', right: '$', display: false}] });
+          };
+          calcRref19();
+        },
+        quiz: [
+          {
+            q: 'Si $A$ es una matriz de tamaño $4 \\times 7$ y su rango es $\\operatorname{rg}(A) = 3$, ¿cuál es la dimensión de su espacio nulo $\\operatorname{Nul}(A)$?',
+            options: ['$1$', '$4$', '$3$'],
+            answer: 1,
+            explanation: 'Por el Teorema Rango-Nulidad, $\\operatorname{rg}(A) + \\operatorname{nul}(A) = n = 7 \\implies \\operatorname{nul}(A) = 7 - 3 = 4$.'
+          },
+          {
+            q: '¿Cuál relación se cumple siempre entre el espacio fila y el espacio columna de cualquier matriz $A$?',
+            options: [
+              '$\\operatorname{Fil}(A) = \\operatorname{Col}(A)$',
+              '$\\dim(\\operatorname{Fil}(A)) = \\dim(\\operatorname{Col}(A))$',
+              'Son subespacios ortogonales entre sí'
+            ],
+            answer: 1,
+            explanation: 'Aunque viven en espacios distintos ($\\mathbb{R}^n$ y $\\mathbb{R}^m$ si $m\\neq n$), sus dimensiones siempre coinciden con el rango $\\operatorname{rg}(A)$.'
+          }
+        ]
+      },
+
+      20: {
+        num: 20,
+        unit: 'Unidad 2: Espacios Vectoriales y Bases',
+        title: 'Bases Ortonormales y Proyecciones en $\\mathbb{R}^n$',
+        subtitle: 'Proceso de ortogonalización de Gram-Schmidt y proyección ortogonal sobre subespacios.',
+        tags: ['Gram-Schmidt', 'Base Ortonormal', 'Proyección en W'],
+        theory: `
+          <div class="space-y-4">
+            <div class="p-4 rounded-2xl bg-lavender-50/70 border border-lavender-200">
+              <h4 class="font-bold text-lavender-900 text-sm mb-1.5">Proceso de Ortogonalización de Gram-Schmidt</h4>
+              <p class="text-xs text-slate-700 leading-relaxed mb-2">
+                Dada cualquier base $\\{v_1, v_2, \\dots, v_k\\}$ de un subespacio $W \\le \\mathbb{R}^n$, construimos primero una <strong>base ortogonal</strong> $\\{u_1, \\dots, u_k\\}$:
+              </p>
+              <div class="bg-white p-3 rounded-xl border border-lavender-100 text-xs space-y-1">
+                <div>$$u_1 = v_1$$</div>
+                <div>$$u_2 = v_2 - \\frac{v_2 \\cdot u_1}{\\|u_1\\|^2} u_1$$</div>
+                <div>$$u_j = v_j - \\sum_{i=1}^{j-1} \\frac{v_j \\cdot u_i}{\\|u_i\\|^2} u_i$$</div>
+              </div>
+              <p class="text-xs text-slate-700 mt-2">
+                Luego normalizamos cada vector: $q_i = \\dfrac{u_i}{\\|u_i\\|}$, obteniendo una <strong>base ortonormal</strong> $\\mathcal{B} = \\{q_1, \\dots, q_k\\}$ ($q_i \\cdot q_j = \\delta_{ij}$).
+              </p>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-sky-50/70 border border-sky-200 text-xs text-sky-900">
+              <strong>Proyección Ortogonal sobre un Subespacio $W$:</strong> Si $\\{q_1, \\dots, q_k\\}$ es una base ortonormal de $W$, entonces para todo $x \\in \\mathbb{R}^n$:
+              $$\\operatorname{proy}_W(x) = (x \\cdot q_1)q_1 + (x \\cdot q_2)q_2 + \\dots + (x \\cdot q_k)q_k$$
+            </div>
+          </div>
+        `,
+        example: `
+          <p class="text-sm text-slate-700 mb-3">
+            <strong>Problema:</strong> Aplique Gram-Schmidt a $v_1 = (1, 1, 0)$ y $v_2 = (1, 0, 1)$ para obtener una base ortonormal del plano que generan.
+          </p>
+          <div class="space-y-2 text-xs sm:text-sm text-slate-700 bg-slate-50 p-4 rounded-2xl border border-slate-200/70">
+            <p><strong>Paso 1:</strong> $u_1 = v_1 = (1, 1, 0)$, con $\\|u_1\\|^2 = 2$.</p>
+            <p><strong>Paso 2:</strong> Restamos la proyección de $v_2$ sobre $u_1$:</p>
+            <p>$$u_2 = (1, 0, 1) - \\frac{(1,0,1)\\cdot(1,1,0)}{2}(1, 1, 0) = (1, 0, 1) - \\frac{1}{2}(1, 1, 0) = \\left(\\frac{1}{2}, -\\frac{1}{2}, 1\\right)$$</p>
+            <p><strong>Paso 3:</strong> Normalizamos $u_1$ y $u_2$ ($\\|u_2\\| = \\sqrt{\\frac{1}{4}+\\frac{1}{4}+1} = \\frac{\\sqrt{6}}{2}$):</p>
+            <p>$$q_1 = \\left(\\frac{1}{\\sqrt{2}}, \\frac{1}{\\sqrt{2}}, 0\\right), \\qquad q_2 = \\left(\\frac{1}{\\sqrt{6}}, -\\frac{1}{\\sqrt{6}}, \\frac{2}{\\sqrt{6}}\\right)$$</p>
+          </div>
+        `,
+        interactiveTitle: 'Simulador Paso a Paso: Ortogonalización de Gram-Schmidt en ℝ³',
+        interactiveHTML: `
+          <div class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <span class="text-xs font-bold text-slate-700">Vector $v_1 \\in \\mathbb{R}^3$</span>
+                <div class="grid grid-cols-3 gap-1.5 mt-1.5">
+                  <input id="gs20_1x" type="number" value="1" oninput="calcGS20()" class="px-2 py-1.5 bg-white border rounded-lg font-mono text-xs text-center">
+                  <input id="gs20_1y" type="number" value="1" oninput="calcGS20()" class="px-2 py-1.5 bg-white border rounded-lg font-mono text-xs text-center">
+                  <input id="gs20_1z" type="number" value="0" oninput="calcGS20()" class="px-2 py-1.5 bg-white border rounded-lg font-mono text-xs text-center">
+                </div>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <span class="text-xs font-bold text-slate-700">Vector $v_2 \\in \\mathbb{R}^3$</span>
+                <div class="grid grid-cols-3 gap-1.5 mt-1.5">
+                  <input id="gs20_2x" type="number" value="1" oninput="calcGS20()" class="px-2 py-1.5 bg-white border rounded-lg font-mono text-xs text-center">
+                  <input id="gs20_2y" type="number" value="0" oninput="calcGS20()" class="px-2 py-1.5 bg-white border rounded-lg font-mono text-xs text-center">
+                  <input id="gs20_2z" type="number" value="1" oninput="calcGS20()" class="px-2 py-1.5 bg-white border rounded-lg font-mono text-xs text-center">
+                </div>
+              </div>
+            </div>
+            <div id="outGS20" class="p-4 rounded-2xl bg-lavender-50/70 border border-lavender-200 text-xs sm:text-sm"></div>
+          </div>
+        `,
+        initInteractive: () => {
+          window.calcGS20 = () => {
+            const v1 = ['1x', '1y', '1z'].map(k => parseFloat(document.getElementById('gs20_' + k).value) || 0);
+            const v2 = ['2x', '2y', '2z'].map(k => parseFloat(document.getElementById('gs20_' + k).value) || 0);
+            const n1_sq = v1[0]*v1[0] + v1[1]*v1[1] + v1[2]*v1[2];
+            const out = document.getElementById('outGS20');
+            if (n1_sq < 1e-9) {
+              out.innerHTML = `<span class="text-rose-700 font-semibold">$v_1$ debe ser no nulo.</span>`;
+              renderMathInElement(out, { delimiters: [{left: '$', right: '$', display: false}] });
+              return;
+            }
+            const dot = v2[0]*v1[0] + v2[1]*v1[1] + v2[2]*v1[2];
+            const coeff = dot / n1_sq;
+            const u2 = v2.map((x, i) => x - coeff * v1[i]);
+            const n2 = Math.hypot(...u2);
+            if (n2 < 1e-9) {
+              out.innerHTML = `<span class="text-rose-700 font-semibold">$v_1$ y $v_2$ son colineales (L.D.); $u_2 = \\vec{0}$.</span>`;
+              renderMathInElement(out, { delimiters: [{left: '$', right: '$', display: false}] });
+              return;
+            }
+            const n1 = Math.sqrt(n1_sq);
+            const q1 = v1.map(x => x / n1);
+            const q2 = u2.map(x => x / n2);
+            const checkDot = q1[0]*q2[0] + q1[1]*q2[1] + q1[2]*q2[2];
+
+            out.innerHTML = `
+              <div class="space-y-2">
+                <div><strong>1. Base Ortogonal:</strong></div>
+                <div class="font-mono text-xs bg-white p-2.5 rounded-xl border border-lavender-100">
+                  $u_1 = (${v1.map(fmt).join(', ')})$<br>
+                  $u_2 = v_2 - (${fmt(coeff)})u_1 = (${u2.map(fmt).join(', ')})$
+                </div>
+                <div><strong>2. Base Ortonormal:</strong></div>
+                <div class="font-mono text-xs bg-white p-2.5 rounded-xl border border-lavender-100">
+                  $q_1 = (${q1.map(fmt).join(', ')})$<br>
+                  $q_2 = (${q2.map(fmt).join(', ')})$
+                </div>
+                <div class="text-xs text-emerald-800 font-medium">Verificación: $q_1 \\cdot q_2 = ${fmt(checkDot)}$ y $\\|q_1\\| = \\|q_2\\| = 1$ ✓</div>
+              </div>
+            `;
+            renderMathInElement(out, { delimiters: [{left: '$', right: '$', display: false}] });
+          };
+          calcGS20();
+        },
+        quiz: [
+          {
+            q: 'Todo conjunto ortogonal de vectores no nulos en $\\mathbb{R}^n$ es automáticamente:',
+            options: ['Linealmente dependiente', 'Linealmente independiente', 'Una base de $\\mathbb{R}^n$'],
+            answer: 1,
+            explanation: 'La ortogonalidad mutua entre vectores no nulos implica independencia lineal (aunque solo será base de todo $\\mathbb{R}^n$ si hay $n$ vectores).'
+          },
+          {
+            q: 'Si $\\{q_1, q_2\\}$ es una base ortonormal de $W$, ¿cómo se calcula $\\operatorname{proy}_W(x)$?',
+            options: [
+              '$(x\\cdot q_1)q_1 + (x\\cdot q_2)q_2$',
+              '$\\frac{x\\cdot q_1}{x\\cdot q_2}(q_1 + q_2)$',
+              '$(q_1 \\cdot q_2)x$'
+            ],
+            answer: 0,
+            explanation: 'Como $\\|q_i\\|^2 = 1$, la fórmula de proyección se simplifica directamente a $\\sum (x\\cdot q_i)q_i$.'
+          }
+        ]
+      },
+
+      21: {
+        num: 21,
+        unit: 'Unidad 3: Transformaciones Lineales',
+        title: 'Transformaciones Lineales: Imagen y Núcleo',
+        subtitle: 'Funciones que preservan estructura lineal, Ker(T), Im(T) y Teorema de las Dimensiones.',
+        tags: ['Linealidad', 'Ker(T) e Im(T)', 'Inyectividad'],
+        theory: `
+          <div class="space-y-4">
+            <div class="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200">
+              <h4 class="font-bold text-emerald-900 text-sm mb-1.5">Definición de Transformación Lineal $T: V \\to W$</h4>
+              <p class="text-xs text-slate-700 leading-relaxed mb-2">
+                Una función $T: V \\to W$ entre dos $\\mathbb{K}$-espacios vectoriales es una <strong>transformación lineal</strong> si para todo $u, v \\in V$ y $\\alpha \\in \\mathbb{K}$:
+              </p>
+              <div class="bg-white p-2.5 rounded-xl border border-emerald-100 text-center text-xs sm:text-sm">
+                $$1)\\; T(u + v) = T(u) + T(v) \\qquad \\text{y} \\qquad 2)\\; T(\\alpha u) = \\alpha T(u)$$
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+              <div class="p-3.5 rounded-xl bg-white border border-slate-200 space-y-1">
+                <p class="font-bold text-slate-800">Núcleo (Kernel) e Imagen</p>
+                <p>• $\\ker(T) = \\{v \\in V : T(v) = 0_W\\} \\le V$.</p>
+                <p>• $\\operatorname{Im}(T) = \\{T(v) : v \\in V\\} \\le W$.</p>
+                <p>• $T$ es <strong>inyectiva</strong> $\\iff \\ker(T) = \\{0_V\\}$.</p>
+                <p>• $T$ es <strong>sobreyectiva</strong> $\\iff \\operatorname{Im}(T) = W$.</p>
+              </div>
+              <div class="p-3.5 rounded-xl bg-lavender-50/70 border border-lavender-200 space-y-1">
+                <p class="font-bold text-lavender-900">Teorema de las Dimensiones</p>
+                <p>Si $V$ es de dimensión finita, entonces:</p>
+                <div class="bg-white p-2 rounded-lg border border-lavender-100 text-center my-1">
+                  $$\\dim(V) = \\dim(\\ker(T)) + \\dim(\\operatorname{Im}(T))$$
+                </div>
+              </div>
+            </div>
+          </div>
+        `,
+        example: `
+          <p class="text-sm text-slate-700 mb-3">
+            <strong>Problema:</strong> Sea $T: \\mathbb{R}^3 \\to \\mathbb{R}^2$ definida por $T(x, y, z) = (x - y,\\; 2x + z)$. Determine $\\ker(T)$ y $\\operatorname{Im}(T)$.
+          </p>
+          <div class="space-y-2 text-xs sm:text-sm text-slate-700 bg-slate-50 p-4 rounded-2xl border border-slate-200/70">
+            <p><strong>1. Núcleo $\\ker(T)$:</strong> Resolvemos $T(x, y, z) = (0, 0) \\implies x - y = 0$ y $2x + z = 0$.</p>
+            <p>Así $y = x$ y $z = -2x$, por lo que $\\ker(T) = \\{(x, x, -2x) : x \\in \\mathbb{R}\\} = \\langle (1, 1, -2) \\rangle$, con $\\dim(\\ker(T)) = 1$ (no es inyectiva).</p>
+            <p><strong>2. Imagen $\\operatorname{Im}(T)$:</strong> Por Teorema de las Dimensiones, $\\dim(\\operatorname{Im}(T)) = 3 - 1 = 2$. Como $\\operatorname{Im}(T) \\le \\mathbb{R}^2$ y tiene dimensión $2$, concluimos que $\\operatorname{Im}(T) = \\mathbb{R}^2$ ($T$ es sobreyectiva).</p>
+          </div>
+        `,
+        interactiveTitle: 'Explorador de Transformaciones Lineales en el Plano (2×2)',
+        interactiveHTML: `
+          <div class="space-y-3">
+            <p class="text-xs text-slate-600">Elige una transformación $T(x, y) = A\\binom{x}{y}$ para inspeccionar su núcleo, imagen e inyectividad:</p>
+            <select id="tl21Select" onchange="calcTL21()" class="w-full px-3.5 py-2.5 text-xs font-medium bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-lavender-400 focus:outline-none">
+              <option value="rot">Rotación en 90°: T(x, y) = (-y, x)</option>
+              <option value="proj">Proyección sobre eje X: T(x, y) = (x, 0)</option>
+              <option value="diag">Escalamiento no singular: T(x, y) = (2x, -3y)</option>
+              <option value="col">Colapso a una recta: T(x, y) = (x + 2y, 2x + 4y)</option>
+            </select>
+            <div id="outTL21" class="p-4 rounded-2xl bg-emerald-50/60 border border-emerald-200 text-xs sm:text-sm"></div>
+          </div>
+        `,
+        initInteractive: () => {
+          const data = {
+            rot: {
+              mat: '[[0, -1], [1, 0]]',
+              ker: '$\\ker(T) = \\{(0,0)\\} \\implies \\dim(\\ker(T)) = 0$',
+              im: '$\\operatorname{Im}(T) = \\mathbb{R}^2 \\implies \\dim(\\operatorname{Im}(T)) = 2$',
+              props: '✅ Inyectiva y ✅ Sobreyectiva (Biyección / Isomorfismo). Preserva normas y ángulos.'
+            },
+            proj: {
+              mat: '[[1, 0], [0, 0]]',
+              ker: '$\\ker(T) = \\{(0, y) : y \\in \\mathbb{R}\\}$ (Eje Y) $\\implies \\dim(\\ker(T)) = 1$',
+              im: '$\\operatorname{Im}(T) = \\{(x, 0) : x \\in \\mathbb{R}\\}$ (Eje X) $\\implies \\dim(\\operatorname{Im}(T)) = 1$',
+              props: '❌ No inyectiva (colapsa todo el eje Y al origen) y ❌ No sobreyectiva.'
+            },
+            diag: {
+              mat: '[[2, 0], [0, -3]]',
+              ker: '$\\ker(T) = \\{(0,0)\\} \\implies \\dim(\\ker(T)) = 0$',
+              im: '$\\operatorname{Im}(T) = \\mathbb{R}^2 \\implies \\dim(\\operatorname{Im}(T)) = 2$',
+              props: '✅ Inyectiva y ✅ Sobreyectiva. Estira por 2 en X y refleja/estira por 3 en Y.'
+            },
+            col: {
+              mat: '[[1, 2], [2, 4]]',
+              ker: '$\\ker(T) = \\{(-2y, y) : y \\in \\mathbb{R}\\} = \\langle (-2, 1) \\rangle \\implies \\dim(\\ker(T)) = 1$',
+              im: '$\\operatorname{Im}(T) = \\langle (1, 2) \\rangle \\implies \\dim(\\operatorname{Im}(T)) = 1$',
+              props: '❌ No inyectiva y ❌ No sobreyectiva. Verifica: $1 + 1 = 2 = \\dim(\\mathbb{R}^2)$.'
+            }
+          };
+          window.calcTL21 = () => {
+            const d = data[document.getElementById('tl21Select').value];
+            const out = document.getElementById('outTL21');
+            out.innerHTML = `
+              <div class="space-y-1.5">
+                <div><strong>Núcleo:</strong> ${d.ker}</div>
+                <div><strong>Imagen:</strong> ${d.im}</div>
+                <div class="pt-1 font-semibold text-slate-800">${d.props}</div>
+              </div>
+            `;
+            renderMathInElement(out, { delimiters: [{left: '$', right: '$', display: false}] });
+          };
+          calcTL21();
+        },
+        quiz: [
+          {
+            q: '¿Cuál de las siguientes funciones $T: \\mathbb{R}^2 \\to \\mathbb{R}^2$ NO es una transformación lineal?',
+            options: [
+              '$T(x, y) = (3x - y, 0)$',
+              '$T(x, y) = (x + 1, y)$',
+              '$T(x, y) = (y, -x)$'
+            ],
+            answer: 1,
+            explanation: 'Toda transformación lineal cumple $T(0,0) = (0,0)$. En la segunda opción, $T(0,0) = (1,0) \\neq (0,0)$.'
+          },
+          {
+            q: 'Si $T: \\mathbb{R}^5 \\to \\mathbb{R}^3$ es sobreyectiva, ¿cuál es la dimensión de $\\ker(T)$?',
+            options: ['$2$', '$3$', '$0$'],
+            answer: 0,
+            explanation: 'Si $T$ es sobreyectiva, $\\dim(\\operatorname{Im}(T)) = 3$. Luego $\\dim(\\ker(T)) = 5 - 3 = 2$.'
+          }
+        ]
+      },
+
+      22: {
+        num: 22,
+        unit: 'Unidad 3: Transformaciones Lineales',
+        title: 'Representación Matricial e Isomorfismos',
+        subtitle: 'Matriz asociada respecto a bases ordenadas y espacios vectoriales isomorfos.',
+        tags: ['Matriz Asociada', 'Isomorfismo', 'Composición'],
+        theory: `
+          <div class="space-y-4">
+            <div class="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200">
+              <h4 class="font-bold text-emerald-900 text-sm mb-1.5">Matriz Asociada a $T: V \\to W$</h4>
+              <p class="text-xs text-slate-700 leading-relaxed mb-2">
+                Sean $\\mathcal{B}_1 = \\{v_1, \\dots, v_n\\}$ base de $V$ y $\\mathcal{B}_2 = \\{w_1, \\dots, w_m\\}$ base de $W$. La <strong>matriz asociada a $T$</strong> respecto a $\\mathcal{B}_1$ y $\\mathcal{B}_2$ es la matriz $[T]_{\\mathcal{B}_1}^{\\mathcal{B}_2} \\in M_{m\\times n}(\\mathbb{K})$ cuyas columnas son los vectores de coordenadas de las imágenes de la base $\\mathcal{B}_1$:
+              </p>
+              <div class="bg-white p-2.5 rounded-xl border border-emerald-100 text-center">
+                $$[T]_{\\mathcal{B}_1}^{\\mathcal{B}_2} = \\Big( [T(v_1)]_{\\mathcal{B}_2} \\;\\Big|\\; [T(v_2)]_{\\mathcal{B}_2} \\;\\Big|\\; \\dots \\;\\Big|\\; [T(v_n)]_{\\mathcal{B}_2} \\Big), \\qquad [T(v)]_{\\mathcal{B}_2} = [T]_{\\mathcal{B}_1}^{\\mathcal{B}_2} [v]_{\\mathcal{B}_1}$$
+              </div>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-white border border-slate-200 text-xs text-slate-700 space-y-1">
+              <p><strong>Isomorfismos:</strong> Una transformación lineal $T: V \\to W$ es un <strong>isomorfismo</strong> si es biyectiva (inyectiva y sobreyectiva), o equivalentemente, si su matriz asociada $[T]_{\\mathcal{B}_1}^{\\mathcal{B}_2}$ es <strong>invertible</strong>.</p>
+              <p><strong>Teorema:</strong> Dos espacios vectoriales de dimensión finita sobre $\\mathbb{K}$ son isomorfos ($V \\cong W$) si y solo si $\\dim(V) = \\dim(W)$.</p>
+            </div>
+          </div>
+        `,
+        example: `
+          <p class="text-sm text-slate-700 mb-3">
+            <strong>Problema:</strong> Sea $D: \\mathbb{R}_2[x] \\to \\mathbb{R}_1[x]$ el operador derivada $D(p(x)) = p'(x)$. Halle $[D]_{\\mathcal{B}_1}^{\\mathcal{B}_2}$ usando las bases canónicas $\\mathcal{B}_1 = \\{1, x, x^2\\}$ y $\\mathcal{B}_2 = \\{1, x\\}$.
+          </p>
+          <div class="space-y-2 text-xs sm:text-sm text-slate-700 bg-slate-50 p-4 rounded-2xl border border-slate-200/70">
+            <p><strong>Paso 1:</strong> Calculamos la imagen de cada elemento de $\\mathcal{B}_1$ y lo expresamos en $\\mathcal{B}_2 = \\{1, x\\}$:</p>
+            <p>• $D(1) = 0 = 0\\cdot 1 + 0\\cdot x \\implies [D(1)]_{\\mathcal{B}_2} = \\binom{0}{0}$</p>
+            <p>• $D(x) = 1 = 1\\cdot 1 + 0\\cdot x \\implies [D(x)]_{\\mathcal{B}_2} = \\binom{1}{0}$</p>
+            <p>• $D(x^2) = 2x = 0\\cdot 1 + 2\\cdot x \\implies [D(x^2)]_{\\mathcal{B}_2} = \\binom{0}{2}$</p>
+            <p><strong>Paso 2:</strong> Agrupamos como columnas: $[D]_{\\mathcal{B}_1}^{\\mathcal{B}_2} = \\begin{pmatrix} 0 & 1 & 0 \\\\ 0 & 0 & 2 \\end{pmatrix}$.</p>
+          </div>
+        `,
+        interactiveTitle: 'Constructor de Matriz Asociada $[T]_{\\mathcal{B}_1}^{\\mathcal{B}_2}$ (ℝ² → ℝ²)',
+        interactiveHTML: `
+          <div class="space-y-3">
+            <p class="text-xs text-slate-600">Dada $T(x, y) = (ax + by,\\; cx + dy)$ y una base $\\mathcal{B} = \\{v_1, v_2\\}$ de $\\mathbb{R}^2$, calcula su matriz asociada $[T]_{\\mathcal{B}}$:</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                <span class="text-xs font-bold text-slate-800">Matriz Canónica de $T$ ($a, b, c, d$)</span>
+                <div class="grid grid-cols-2 gap-1.5 max-w-[160px]">
+                  <input id="m22_a" type="number" value="2" oninput="calcMat22()" class="px-2 py-1 bg-white border rounded-lg font-mono text-xs text-center">
+                  <input id="m22_b" type="number" value="1" oninput="calcMat22()" class="px-2 py-1 bg-white border rounded-lg font-mono text-xs text-center">
+                  <input id="m22_c" type="number" value="1" oninput="calcMat22()" class="px-2 py-1 bg-white border rounded-lg font-mono text-xs text-center">
+                  <input id="m22_d" type="number" value="2" oninput="calcMat22()" class="px-2 py-1 bg-white border rounded-lg font-mono text-xs text-center">
+                </div>
+              </div>
+              <div class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-2">
+                <span class="text-xs font-bold text-emerald-900">Base $\\mathcal{B} = \\{v_1, v_2\\}$</span>
+                <div class="grid grid-cols-2 gap-2 text-xs">
+                  <div>$v_1$: <input id="m22_v1x" type="number" value="1" oninput="calcMat22()" class="w-12 px-1.5 py-1 bg-white border rounded-lg font-mono text-center"> <input id="m22_v1y" type="number" value="1" oninput="calcMat22()" class="w-12 px-1.5 py-1 bg-white border rounded-lg font-mono text-center"></div>
+                  <div>$v_2$: <input id="m22_v2x" type="number" value="1" oninput="calcMat22()" class="w-12 px-1.5 py-1 bg-white border rounded-lg font-mono text-center"> <input id="m22_v2y" type="number" value="-1" oninput="calcMat22()" class="w-12 px-1.5 py-1 bg-white border rounded-lg font-mono text-center"></div>
+                </div>
+              </div>
+            </div>
+            <div id="outMat22" class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs sm:text-sm"></div>
+          </div>
+        `,
+        initInteractive: () => {
+          window.calcMat22 = () => {
+            const A = [
+              [parseFloat(document.getElementById('m22_a').value) || 0, parseFloat(document.getElementById('m22_b').value) || 0],
+              [parseFloat(document.getElementById('m22_c').value) || 0, parseFloat(document.getElementById('m22_d').value) || 0]
+            ];
+            const P = [
+              [parseFloat(document.getElementById('m22_v1x').value) || 0, parseFloat(document.getElementById('m22_v2x').value) || 0],
+              [parseFloat(document.getElementById('m22_v1y').value) || 0, parseFloat(document.getElementById('m22_v2y').value) || 0]
+            ];
+            const detP = P[0][0]*P[1][1] - P[0][1]*P[1][0];
+            const out = document.getElementById('outMat22');
+            if (Math.abs(detP) < 1e-9) {
+              out.innerHTML = `<span class="text-rose-700 font-semibold">⚠️ $\\mathcal{B}$ no es una base de $\\mathbb{R}^2$.</span>`;
+              renderMathInElement(out, { delimiters: [{left: '$', right: '$', display: false}] });
+              return;
+            }
+            // P^-1 * A * P
+            const invP = [[P[1][1]/detP, -P[0][1]/detP], [-P[1][0]/detP, P[0][0]/detP]];
+            const AP = [
+              [A[0][0]*P[0][0] + A[0][1]*P[1][0], A[0][0]*P[0][1] + A[0][1]*P[1][1]],
+              [A[1][0]*P[0][0] + A[1][1]*P[1][0], A[1][0]*P[0][1] + A[1][1]*P[1][1]]
+            ];
+            const M = [
+              [invP[0][0]*AP[0][0] + invP[0][1]*AP[1][0], invP[0][0]*AP[0][1] + invP[0][1]*AP[1][1]],
+              [invP[1][0]*AP[0][0] + invP[1][1]*AP[1][0], invP[1][0]*AP[0][1] + invP[1][1]*AP[1][1]]
+            ];
+            const detA = A[0][0]*A[1][1] - A[0][1]*A[1][0];
+            out.innerHTML = `
+              <div class="font-bold text-slate-800 mb-1">Matriz asociada $[T]_{\\mathcal{B}} = P^{-1} A P$:</div>
+              <div class="font-mono text-sm bg-white inline-block px-4 py-2 rounded-xl border border-slate-200">
+                [ ${fmt(M[0][0])} &nbsp;&nbsp; ${fmt(M[0][1])} ]<br>
+                [ ${fmt(M[1][0])} &nbsp;&nbsp; ${fmt(M[1][1])} ]
+              </div>
+              <p class="text-xs text-slate-600 mt-2">¿Es $T$ un isomorfismo? <strong>${Math.abs(detA) > 1e-9 ? 'Sí ($\det(A) \\neq 0$)' : 'No ($\det(A) = 0$)'}</strong>.</p>
+            `;
+            renderMathInElement(out, { delimiters: [{left: '$', right: '$', display: false}] });
+          };
+          calcMat22();
+        },
+        quiz: [
+          {
+            q: '¿Con cuál de los siguientes espacios es isomorfo $\\mathbb{R}_3[x]$?',
+            options: ['$\\mathbb{R}^3$', '$\\mathbb{R}^4$', '$M_{2\\times 3}(\\mathbb{R})$'],
+            answer: 1,
+            explanation: '$\\dim(\\mathbb{R}_3[x]) = 3 + 1 = 4 = \\dim(\\mathbb{R}^4)$, por lo tanto $\\mathbb{R}_3[x] \\cong \\mathbb{R}^4$.'
+          },
+          {
+            q: 'La representación matricial de la composición $S \\circ T$ corresponde a:',
+            options: ['$[S] + [T]$', '$[S][T]$ (producto matricial)', '$[T][S]$'],
+            answer: 1,
+            explanation: 'Componer transformaciones lineales equivale a multiplicar sus matrices asociadas en el mismo orden: $[S \\circ T] = [S][T]$.'
+          }
+        ]
+      },
+
+      23: {
+        num: 23,
+        unit: 'Unidad 4: Valores Propios y Diagonalización',
+        title: 'Valores y Vectores Característicos',
+        subtitle: 'Eigenvalores, eigenvectores, polinomio característico y subespacios propios.',
+        tags: ['Valores Propios λ', 'Vectores Propios', 'Polinomio Característico'],
+        theory: `
+          <div class="space-y-4">
+            <div class="p-4 rounded-2xl bg-amber-50/70 border border-amber-200">
+              <h4 class="font-bold text-amber-900 text-sm mb-1.5">Definición de Valor y Vector Característico (Propio)</h4>
+              <p class="text-xs text-slate-700 leading-relaxed mb-2">
+                Sea $A \\in M_{n\\times n}(\\mathbb{K})$. Un escalar $\\lambda \\in \\mathbb{K}$ es un <strong>valor propio</strong> (o característico) de $A$ si existe un vector <strong>no nulo</strong> $v \\neq 0$ tal que:
+              </p>
+              <div class="bg-white p-2.5 rounded-xl border border-amber-100 text-center">
+                $$A v = \\lambda v \\iff (A - \\lambda I_n) v = 0$$
+              </div>
+              <p class="text-xs text-slate-700 mt-2">
+                Los valores propios son exactamente las raíces del <strong>polinomio característico</strong> $p(\\lambda) = \\det(A - \\lambda I_n) = 0$.
+              </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+              <div class="p-3.5 rounded-xl bg-white border border-slate-200 space-y-1">
+                <p class="font-bold text-slate-800">Espacio Propio $W_{\\lambda}$</p>
+                <p>Para cada $\\lambda \\in \\sigma(A)$ (espectro de $A$), el conjunto $W_{\\lambda} = \\ker(A - \\lambda I_n)$ es un subespacio vectorial no trivial llamado <strong>espacio propio</strong>.</p>
+              </div>
+              <div class="p-3.5 rounded-xl bg-lavender-50/70 border border-lavender-200 space-y-1">
+                <p class="font-bold text-lavender-900">Multiplicidades</p>
+                <p>• <strong>Multiplicidad algebraica $m_a(\\lambda)$:</strong> multiplicidad de $\\lambda$ como raíz de $p(\\lambda)$.</p>
+                <p>• <strong>Multiplicidad geométrica $m_g(\\lambda)$:</strong> $\\dim(W_{\\lambda})$.</p>
+                <p>• Siempre se cumple: $1 \\le m_g(\\lambda) \\le m_a(\\lambda)$.</p>
+              </div>
+            </div>
+          </div>
+        `,
+        example: `
+          <p class="text-sm text-slate-700 mb-3">
+            <strong>Problema:</strong> Calcule los valores propios y vectores propios de $A = \\begin{pmatrix} 4 & 1 \\\\ 2 & 3 \\end{pmatrix}$.
+          </p>
+          <div class="space-y-2 text-xs sm:text-sm text-slate-700 bg-slate-50 p-4 rounded-2xl border border-slate-200/70">
+            <p><strong>Paso 1:</strong> Polinomio característico:</p>
+            <p>$$p(\\lambda) = \\det(A - \\lambda I) = (4 - \\lambda)(3 - \\lambda) - 2 = \\lambda^2 - 7\\lambda + 10 = (\\lambda - 5)(\\lambda - 2) = 0$$</p>
+            <p>Los valores propios son $\\lambda_1 = 5$ y $\\lambda_2 = 2$.</p>
+            <p><strong>Paso 2:</strong> Para $\\lambda_1 = 5$: $(A - 5I)v = 0 \\implies \\begin{pmatrix} -1 & 1 \\\\ 2 & -2 \\end{pmatrix}\\binom{x}{y} = \\binom{0}{0} \\implies x = y \\implies v_1 = \\binom{1}{1}$.</p>
+            <p><strong>Paso 3:</strong> Para $\\lambda_2 = 2$: $(A - 2I)v = 0 \\implies \\begin{pmatrix} 2 & 1 \\\\ 2 & 1 \\end{pmatrix}\\binom{x}{y} = \\binom{0}{0} \\implies y = -2x \\implies v_2 = \\binom{1}{-2}$.</p>
+          </div>
+        `,
+        interactiveTitle: 'Calculadora de Eigenvalores y Eigenvectores (Matriz 2×2)',
+        interactiveHTML: `
+          <div class="space-y-3">
+            <div class="flex flex-wrap items-center gap-4">
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <span class="text-xs font-bold text-slate-700 block mb-1.5">Matriz $A \\in M_{2\\times 2}(\\mathbb{R})$</span>
+                <div class="grid grid-cols-2 gap-1.5 w-36">
+                  <input id="eig23_a" type="number" value="4" oninput="calcEig23()" class="px-2 py-1.5 bg-white border rounded-lg font-mono text-xs text-center">
+                  <input id="eig23_b" type="number" value="1" oninput="calcEig23()" class="px-2 py-1.5 bg-white border rounded-lg font-mono text-xs text-center">
+                  <input id="eig23_c" type="number" value="2" oninput="calcEig23()" class="px-2 py-1.5 bg-white border rounded-lg font-mono text-xs text-center">
+                  <input id="eig23_d" type="number" value="3" oninput="calcEig23()" class="px-2 py-1.5 bg-white border rounded-lg font-mono text-xs text-center">
+                </div>
+              </div>
+              <div id="outEig23" class="flex-1 p-4 rounded-2xl bg-amber-50/60 border border-amber-200 text-xs sm:text-sm"></div>
+            </div>
+          </div>
+        `,
+        initInteractive: () => {
+          window.calcEig23 = () => {
+            const a = parseFloat(document.getElementById('eig23_a').value) || 0;
+            const b = parseFloat(document.getElementById('eig23_b').value) || 0;
+            const c = parseFloat(document.getElementById('eig23_c').value) || 0;
+            const d = parseFloat(document.getElementById('eig23_d').value) || 0;
+
+            const tr = a + d;
+            const det = a * d - b * c;
+            const disc = tr * tr - 4 * det;
+            const out = document.getElementById('outEig23');
+
+            if (disc < -1e-9) {
+              const re = tr / 2;
+              const im = Math.sqrt(-disc) / 2;
+              out.innerHTML = `
+                <div class="font-bold text-amber-900">Valores propios complejos conjugados:</div>
+                <p class="font-mono text-xs mt-1">$\\lambda_{1,2} = ${fmt(re)} \\pm ${fmt(im)}i$ (No tiene valores propios reales).</p>
+              `;
+              renderMathInElement(out, { delimiters: [{left: '$', right: '$', display: false}] });
+              return;
+            }
+
+            const l1 = (tr + Math.sqrt(Math.max(0, disc))) / 2;
+            const l2 = (tr - Math.sqrt(Math.max(0, disc))) / 2;
+
+            const getEigVec = (lam) => {
+              if (Math.abs(b) > 1e-9) return [b, lam - a];
+              if (Math.abs(c) > 1e-9) return [lam - d, c];
+              if (Math.abs(a - lam) < 1e-9) return [1, 0];
+              return [0, 1];
+            };
+
+            const v1 = getEigVec(l1);
+            const v2 = getEigVec(l2);
+
+            out.innerHTML = `
+              <div class="space-y-1.5">
+                <div><strong>Polinomio característico:</strong> $\\lambda^2 - (${fmt(tr)})\\lambda + (${fmt(det)}) = 0$</div>
+                <div><strong>Valor propio $\\lambda_1 = ${fmt(l1)}$:</strong> vector propio $v_1 = (${fmt(v1[0])},\\; ${fmt(v1[1])})^T$</div>
+                <div><strong>Valor propio $\\lambda_2 = ${fmt(l2)}$:</strong> vector propio $v_2 = (${fmt(v2[0])},\\; ${fmt(v2[1])})^T$</div>
+              </div>
+            `;
+            renderMathInElement(out, { delimiters: [{left: '$', right: '$', display: false}] });
+          };
+          calcEig23();
+        },
+        quiz: [
+          {
+            q: 'Si $v$ es un vector propio de $A$ asociado a $\\lambda = 3$, entonces $A^2 v$ es igual a:',
+            options: ['$6v$', '$9v$', '$3v$'],
+            answer: 1,
+            explanation: '$A^2 v = A(Av) = A(3v) = 3(Av) = 3(3v) = 9v$.'
+          },
+          {
+            q: '¿Cuál relación se cumple siempre entre la multiplicidad geométrica $m_g(\\lambda)$ y la algebraica $m_a(\\lambda)$?',
+            options: ['$1 \\le m_g(\\lambda) \\le m_a(\\lambda)$', '$m_g(\\lambda) > m_a(\\lambda)$', '$m_g(\\lambda) = 0$'],
+            answer: 0,
+            explanation: 'Todo valor propio tiene al menos un vector propio L.I. ($m_g \\ge 1$) y la dimensión del espacio propio nunca supera la multiplicidad de la raíz.'
+          }
+        ]
+      },
+
+      24: {
+        num: 24,
+        unit: 'Unidad 4: Valores Propios y Diagonalización',
+        title: 'Matrices Semejantes y Diagonalización',
+        subtitle: 'Factorización A = P D P⁻¹ y cálculo rápido de potencias de matrices.',
+        tags: ['Matrices Semejantes', 'Diagonalización', 'Potencias A^k'],
+        theory: `
+          <div class="space-y-4">
+            <div class="p-4 rounded-2xl bg-amber-50/70 border border-amber-200">
+              <h4 class="font-bold text-amber-900 text-sm mb-1.5">Semejanza y Criterio de Diagonalización</h4>
+              <p class="text-xs text-slate-700 leading-relaxed mb-2">
+                Dos matrices $A, B \\in M_{n\\times n}(\\mathbb{K})$ son <strong>semejantes</strong> si existe $P$ invertible tal que $B = P^{-1} A P$. Decimos que $A$ es <strong>diagonalizable</strong> si es semejante a una matriz diagonal $D$:
+              </p>
+              <div class="bg-white p-2.5 rounded-xl border border-amber-100 text-center">
+                $$P^{-1} A P = D \\iff A = P D P^{-1}$$
+              </div>
+              <p class="text-xs text-slate-700 mt-2">
+                <strong>Teorema Fundamental:</strong> $A \\in M_{n\\times n}(\\mathbb{K})$ es diagonalizable $\\iff$ posee $n$ vectores propios linealmente independientes (equivalentemente, para todo $\\lambda$, $m_a(\\lambda) = m_g(\\lambda)$ y todas sus raíces están en $\\mathbb{K}$).
+              </p>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-lavender-50/70 border border-lavender-200 text-xs text-lavender-950">
+              <strong>Aplicación a Potencias de Matrices:</strong> Si $A = P D P^{-1}$, entonces para todo entero $k \\ge 1$:
+              $$A^k = P D^k P^{-1}, \\quad \\text{donde } D^k = \\operatorname{diag}(\\lambda_1^k, \\lambda_2^k, \\dots, \\lambda_n^k)$$
+            </div>
+          </div>
+        `,
+        example: `
+          <p class="text-sm text-slate-700 mb-3">
+            <strong>Problema:</strong> Diagonalice $A = \\begin{pmatrix} 4 & 1 \\\\ 2 & 3 \\end{pmatrix}$ y calcule $A^k$.
+          </p>
+          <div class="space-y-2 text-xs sm:text-sm text-slate-700 bg-slate-50 p-4 rounded-2xl border border-slate-200/70">
+            <p><strong>Paso 1:</strong> De la Clase 23 sabemos que $\\lambda_1 = 5$ con $v_1 = \\binom{1}{1}$ y $\\lambda_2 = 2$ con $v_2 = \\binom{1}{-2}$.</p>
+            <p><strong>Paso 2:</strong> Formamos $P$ con los vectores propios en columnas y $D$ con los valores propios en el mismo orden:</p>
+            <p>$$P = \\begin{pmatrix} 1 & 1 \\\\ 1 & -2 \\end{pmatrix}, \\qquad D = \\begin{pmatrix} 5 & 0 \\\\ 0 & 2 \\end{pmatrix}, \\qquad P^{-1} = -\\frac{1}{3}\\begin{pmatrix} -2 & -1 \\\\ -1 & 1 \\end{pmatrix} = \\frac{1}{3}\\begin{pmatrix} 2 & 1 \\\\ 1 & -1 \\end{pmatrix}$$</p>
+            <p><strong>Paso 3:</strong> $A^k = P D^k P^{-1} = \\frac{1}{3}\\begin{pmatrix} 2\\cdot 5^k + 2^k & 5^k - 2^k \\\\ 2\\cdot 5^k - 2\\cdot 2^k & 5^k + 2\\cdot 2^k \\end{pmatrix}$.</p>
+          </div>
+        `,
+        interactiveTitle: 'Calculadora de Potencias $A^k = P D^k P^{-1}$',
+        interactiveHTML: `
+          <div class="space-y-3">
+            <p class="text-xs text-slate-600">Usando $A = \\begin{pmatrix} 4 & 1 \\\\ 2 & 3 \\end{pmatrix}$, ajusta el exponente $k$ para calcular $A^k$ mediante diagonalización:</p>
+            <div class="flex items-center gap-3">
+              <label class="text-xs font-bold text-slate-700">Exponente $k$:</label>
+              <input id="pow24_k" type="range" min="1" max="10" value="4" oninput="calcPow24()" class="accent-lavender-600">
+              <span id="pow24_kVal" class="font-mono font-bold text-lavender-700 text-sm">4</span>
+            </div>
+            <div id="outPow24" class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs sm:text-sm"></div>
+          </div>
+        `,
+        initInteractive: () => {
+          window.calcPow24 = () => {
+            const k = parseInt(document.getElementById('pow24_k').value) || 1;
+            document.getElementById('pow24_kVal').textContent = k;
+            const p5 = Math.pow(5, k);
+            const p2 = Math.pow(2, k);
+            const a11 = (2 * p5 + p2) / 3;
+            const a12 = (p5 - p2) / 3;
+            const a21 = (2 * p5 - 2 * p2) / 3;
+            const a22 = (p5 + 2 * p2) / 3;
+            const out = document.getElementById('outPow24');
+            out.innerHTML = `
+              <div class="space-y-2">
+                <div><strong>Matriz diagonal $D^{${k}}$:</strong> $\\operatorname{diag}(5^{${k}},\\; 2^{${k}}) = \\operatorname{diag}(${p5},\\; ${p2})$</div>
+                <div><strong>Resultado exacto $A^{${k}} = P D^{${k}} P^{-1}$:</strong></div>
+                <div class="font-mono text-sm bg-white inline-block px-4 py-2 rounded-xl border border-slate-200">
+                  [ ${fmt(a11)} &nbsp;&nbsp; ${fmt(a12)} ]<br>
+                  [ ${fmt(a21)} &nbsp;&nbsp; ${fmt(a22)} ]
+                </div>
+              </div>
+            `;
+            renderMathInElement(out, { delimiters: [{left: '$', right: '$', display: false}] });
+          };
+          calcPow24();
+        },
+        quiz: [
+          {
+            q: 'Si $A$ y $B$ son matrices semejantes ($B = P^{-1}AP$), ¿cuál de los siguientes invariantes NO necesariamente comparten?',
+            options: ['El determinante', 'Los valores propios', 'Los vectores propios'],
+            answer: 2,
+            explanation: 'Las matrices semejantes tienen el mismo polinomio característico, traza, determinante y valores propios, pero sus vectores propios cambian mediante $P$.'
+          },
+          {
+            q: 'Una matriz $A \\in M_{3\\times 3}(\\mathbb{R})$ tiene un único valor propio $\\lambda = 2$ con $m_a(2) = 3$ y $m_g(2) = 2$. ¿Es $A$ diagonalizable?',
+            options: ['Sí, siempre.', 'No, porque $m_g(2) < m_a(2)$.', 'Sí, porque $2 > 0$.'],
+            answer: 1,
+            explanation: 'Solo tiene $2$ vectores propios L.I., pero para diagonalizar una matriz $3\\times 3$ se necesitan $3$ vectores propios L.I.'
+          }
+        ]
+      },
+
+      25: {
+        num: 25,
+        unit: 'Unidad 4: Valores Propios y Diagonalización',
+        title: 'Matrices Simétricas y Diagonalización Ortogonal',
+        subtitle: 'Teorema Espectral: toda matriz real simétrica se diagonaliza mediante una matriz ortogonal.',
+        tags: ['Matriz Simétrica', 'Matriz Ortogonal', 'Teorema Espectral'],
+        theory: `
+          <div class="space-y-4">
+            <div class="p-4 rounded-2xl bg-lavender-50/70 border border-lavender-200">
+              <h4 class="font-bold text-lavender-900 text-sm mb-1.5">Propiedades de Matrices Reales Simétricas ($A = A^T$)</h4>
+              <p class="text-xs text-slate-700 leading-relaxed mb-2">
+                Sea $A \\in M_{n\\times n}(\\mathbb{R})$ una matriz simétrica ($A^T = A$). Entonces:
+              </p>
+              <ul class="text-xs text-slate-700 space-y-1.5 list-disc pl-5">
+                <li><strong>Valores propios reales:</strong> Todas las raíces de su polinomio característico son números reales ($\\sigma(A) \\subset \\mathbb{R}$).</li>
+                <li><strong>Ortogonalidad automática:</strong> Si $\\lambda_i \\neq \\lambda_j$, sus vectores propios asociados son <strong>ortogonales</strong> ($v_{\\lambda_i} \\perp v_{\\lambda_j}$).</li>
+                <li><strong>Siempre diagonalizable:</strong> Para todo $\\lambda \\in \\sigma(A)$, se cumple $m_a(\\lambda) = m_g(\\lambda)$.</li>
+              </ul>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-amber-50/70 border border-amber-200">
+              <h4 class="font-bold text-amber-900 text-sm mb-1.5">Teorema Espectral (Diagonalización Ortogonal)</h4>
+              <p class="text-xs text-slate-700 leading-relaxed mb-2">
+                Toda matriz real simétrica $A$ admite una <strong>base ortonormal de vectores propios</strong> (aplicando Gram-Schmidt dentro de cada espacio propio si $m_a(\\lambda) > 1$). Si $P$ tiene por columnas dicha base ortonormal, entonces $P$ es una <strong>matriz ortogonal</strong> ($P^T = P^{-1}$) y cumple:
+              </p>
+              <div class="bg-white p-2.5 rounded-xl border border-amber-100 text-center">
+                $$P^T A P = D$$
+              </div>
+            </div>
+          </div>
+        `,
+        example: `
+          <p class="text-sm text-slate-700 mb-3">
+            <strong>Problema (Apuntes MAT061):</strong> Diagonalice ortogonalmente la matriz simétrica $A = \\begin{pmatrix} 0 & 1 & 1 \\\\ 1 & 0 & 1 \\\\ 1 & 1 & 0 \\end{pmatrix}$.
+          </p>
+          <div class="space-y-2 text-xs sm:text-sm text-slate-700 bg-slate-50 p-4 rounded-2xl border border-slate-200/70">
+            <p><strong>Paso 1:</strong> Polinomio característico: $p(\\lambda) = -(\\lambda - 2)(\\lambda + 1)^2 = 0 \\implies \\lambda_1 = 2$ ($m_a=1$) y $\\lambda_2 = -1$ ($m_a=2$).</p>
+            <p><strong>Paso 2:</strong> Para $\\lambda_1 = 2$: $W_2 = \\langle (1, 1, 1)^T \\rangle$. Normalizando: $q_1 = \\frac{1}{\\sqrt{3}}(1, 1, 1)^T$.</p>
+            <p><strong>Paso 3:</strong> Para $\\lambda_2 = -1$: $x + y + z = 0 \\implies W_{-1} = \\langle (-1, 1, 0)^T, (-1, 0, 1)^T \\rangle$.</p>
+            <p>Aplicando Gram-Schmidt a esa base de $W_{-1}$ y normalizando obtenemos:</p>
+            <p>$$q_2 = \\frac{1}{\\sqrt{2}}(-1, 1, 0)^T, \\qquad q_3 = \\frac{1}{\\sqrt{6}}(-1, -1, 2)^T$$</p>
+            <p><strong>Paso 4:</strong> Con $P = (q_1 \\mid q_2 \\mid q_3)$ ortogonal, se verifica $P^T A P = \\operatorname{diag}(2, -1, -1)$.</p>
+          </div>
+        `,
+        interactiveTitle: 'Diagonalizador Ortogonal Interactivo (Matriz Simétrica 2×2)',
+        interactiveHTML: `
+          <div class="space-y-3">
+            <p class="text-xs text-slate-600">Ingresa una matriz simétrica $A = \\begin{pmatrix} a & b \\\\ b & c \\end{pmatrix}$ para obtener su descomposición espectral $P^T A P = D$:</p>
+            <div class="flex flex-wrap items-center gap-4">
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+                <label class="block text-[11px] font-semibold text-slate-700">$a$: <input id="sym25_a" type="number" value="2" oninput="calcSym25()" class="w-16 px-2 py-1 bg-white border rounded-lg font-mono text-xs text-center"></label>
+                <label class="block text-[11px] font-semibold text-slate-700">$b$: <input id="sym25_b" type="number" value="1" oninput="calcSym25()" class="w-16 px-2 py-1 bg-white border rounded-lg font-mono text-xs text-center"></label>
+                <label class="block text-[11px] font-semibold text-slate-700">$c$: <input id="sym25_c" type="number" value="2" oninput="calcSym25()" class="w-16 px-2 py-1 bg-white border rounded-lg font-mono text-xs text-center"></label>
+              </div>
+              <div id="outSym25" class="flex-1 p-4 rounded-2xl bg-lavender-50/70 border border-lavender-200 text-xs sm:text-sm"></div>
+            </div>
+          </div>
+        `,
+        initInteractive: () => {
+          window.calcSym25 = () => {
+            const a = parseFloat(document.getElementById('sym25_a').value) || 0;
+            const b = parseFloat(document.getElementById('sym25_b').value) || 0;
+            const c = parseFloat(document.getElementById('sym25_c').value) || 0;
+
+            const tr = a + c;
+            const disc = Math.sqrt((a - c) * (a - c) + 4 * b * b);
+            const l1 = (tr + disc) / 2;
+            const l2 = (tr - disc) / 2;
+
+            let q1, q2;
+            if (Math.abs(b) < 1e-9) {
+              q1 = a >= c ? [1, 0] : [0, 1];
+              q2 = a >= c ? [0, 1] : [1, 0];
+            } else {
+              const v1 = [b, l1 - a];
+              const n1 = Math.hypot(...v1);
+              q1 = [v1[0] / n1, v1[1] / n1];
+              q2 = [-q1[1], q1[0]];
+            }
+
+            const out = document.getElementById('outSym25');
+            out.innerHTML = `
+              <div class="space-y-2">
+                <div><strong>Valores propios reales:</strong> $\\lambda_1 = ${fmt(l1)},\\quad \\lambda_2 = ${fmt(l2)}$</div>
+                <div><strong>Matriz ortogonal $P = (q_1 \\mid q_2)$ ($P^T = P^{-1}$):</strong></div>
+                <div class="font-mono text-xs bg-white inline-block px-3.5 py-2 rounded-xl border border-lavender-200">
+                  [ ${fmt(q1[0])} &nbsp;&nbsp; ${fmt(q2[0])} ]<br>
+                  [ ${fmt(q1[1])} &nbsp;&nbsp; ${fmt(q2[1])} ]
+                </div>
+                <div class="text-xs text-emerald-800 font-medium">Verificación: $q_1 \\cdot q_2 = ${fmt(q1[0]*q2[0] + q1[1]*q2[1])} = 0$ y $P^T A P = \\operatorname{diag}(${fmt(l1)},\\; ${fmt(l2)})$ ✓</div>
+              </div>
+            `;
+            renderMathInElement(out, { delimiters: [{left: '$', right: '$', display: false}] });
+          };
+          calcSym25();
+        },
+        quiz: [
+          {
+            q: '¿Qué propiedad define a una matriz cuadrada real $P$ como una matriz ortogonal?',
+            options: ['$P = P^T$', '$P^T = P^{-1}$ (es decir, $P^T P = I$)', '$\\det(P) = 0$'],
+            answer: 1,
+            explanation: 'Una matriz ortogonal tiene columnas ortonormales, lo que equivale a que su transpuesta sea igual a su inversa: $P^T P = I$.'
+          },
+          {
+            q: 'Si $A$ es una matriz real simétrica y $v_1, v_2$ son vectores propios asociados a $\\lambda_1 = 4$ y $\\lambda_2 = -2$, entonces:',
+            options: ['$v_1$ y $v_2$ son paralelos.', '$v_1 \\cdot v_2 = 0$ (son ortogonales).', '$v_1 + v_2 = 0$.'],
+            answer: 1,
+            explanation: 'En matrices simétricas, vectores propios asociados a valores propios distintos ($4 \\neq -2$) son siempre ortogonales.'
+          }
+        ]
+      }
+    };
+
+    // =========================================================================
+    // UTILIDADES Y ESTADO DE LA APLICACIÓN
+    // =========================================================================
+    let currentClassNum = 9;
+    let completedClasses = new Set(JSON.parse(localStorage.getItem('mat061_completed') || '[]'));
+
+    function fmt(num) {
+      if (Math.abs(num) < 1e-9) return '0';
+      return Number.isInteger(num) ? num.toString() : num.toFixed(3).replace(/\.?0+$/, '');
+    }
+
+    function parseVec(str) {
+      return str.split(',').map(s => parseFloat(s.trim())).filter(n => !isNaN(n));
+    }
+
+    function saveProgress() {
+      localStorage.setItem('mat061_completed', JSON.stringify([...completedClasses]));
+      updateProgressUI();
+    }
+
+    function updateProgressUI() {
+      const total = Object.keys(LESSONS).length;
+      const done = completedClasses.size;
+      const pct = Math.round((done / total) * 100);
+      document.getElementById('progressText').textContent = `${done} / ${total} clases`;
+      document.getElementById('progressBar').style.width = `${pct}%`;
+
+      const isDone = completedClasses.has(currentClassNum);
+      const desktopBtn = document.getElementById('markCompleteBtn');
+      const mobileBtn = document.getElementById('markCompleteBtnMobile');
+
+      if (isDone) {
+        desktopBtn.className = 'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition';
+        desktopBtn.innerHTML = `<i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i><span>Estudiada ✓</span>`;
+        mobileBtn.className = 'flex-1 py-2.5 px-3 rounded-xl text-xs font-semibold bg-emerald-600 text-white flex items-center justify-center gap-1';
+        mobileBtn.innerHTML = `<i data-lucide="check" class="w-4 h-4"></i> Estudiada`;
+      } else {
+        desktopBtn.className = 'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-lavender-50 text-lavender-700 border border-lavender-200 hover:bg-lavender-100 transition';
+        desktopBtn.innerHTML = `<i data-lucide="circle" class="w-3.5 h-3.5"></i><span>Marcar como estudiada</span>`;
+        mobileBtn.className = 'flex-1 py-2.5 px-3 rounded-xl text-xs font-semibold bg-lavender-600 text-white flex items-center justify-center gap-1';
+        mobileBtn.innerHTML = `<i data-lucide="check" class="w-4 h-4"></i> Completar`;
+      }
+      lucide.createIcons();
+    }
+
+    // =========================================================================
+    // RENDERIZADO DE NAVEGACIÓN LATERAL
+    // =========================================================================
+    function renderSidebar(filterText = '') {
+      const nav = document.getElementById('navContainer');
+      const query = filterText.toLowerCase().trim();
+      let html = '';
+
+      UNITS.forEach(unit => {
+        const filteredClasses = unit.classes.filter(cNum => {
+          const l = LESSONS[cNum];
+          if (!query) return true;
+          return (
+            `clase ${l.num}`.includes(query) ||
+            l.title.toLowerCase().includes(query) ||
+            l.tags.some(t => t.toLowerCase().includes(query))
+          );
+        });
+
+        if (filteredClasses.length === 0) return;
+
+        html += `
+          <div>
+            <div class="px-2.5 mb-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+              ${unit.title}
+            </div>
+            <div class="space-y-1">
+              ${filteredClasses.map(cNum => {
+                const l = LESSONS[cNum];
+                const active = cNum === currentClassNum;
+                const done = completedClasses.has(cNum);
+                return `
+                  <button
+                    onclick="selectLesson(${cNum})"
+                    class="w-full text-left px-3 py-2.5 rounded-xl text-xs transition flex items-start gap-2.5 ${
+                      active
+                        ? 'bg-lavender-100/90 text-lavender-950 font-semibold shadow-2xs ring-1 ring-lavender-300/70'
+                        : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900'
+                    }"
+                  >
+                    <span class="shrink-0 w-6 h-6 rounded-lg flex items-center justify-center text-[11px] font-bold mt-0.5 ${
+                      done
+                        ? 'bg-emerald-500 text-white'
+                        : active
+                          ? 'bg-lavender-600 text-white'
+                          : 'bg-slate-100 text-slate-600'
+                    }">
+                      ${done ? '✓' : cNum}
+                    </span>
+                    <span class="leading-snug">${l.title}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      });
+
+      nav.innerHTML = html || `<p class="text-xs text-slate-400 text-center py-6">No se encontraron clases para "${filterText}".</p>`;
+    }
+
+    // =========================================================================
+    // RENDERIZADO DE LA LECCIÓN PRINCIPAL
+    // =========================================================================
+    function selectLesson(num) {
+      currentClassNum = num;
+      const lesson = LESSONS[num];
+      if (!lesson) return;
+
+      // Cerrar menú móvil si está abierto
+      closeMobileSidebar();
+
+      // Breadcrumbs y botones Prev/Next
+      document.getElementById('breadcrumbUnit').textContent = lesson.unit.split(':')[0];
+      document.getElementById('breadcrumbClass').textContent = `Clase ${lesson.num}: ${lesson.title}`;
+
+      const prevDisabled = num <= 9;
+      const nextDisabled = num >= 25;
+      ['prevClassBtn', 'prevClassBtnMobile'].forEach(id => document.getElementById(id).disabled = prevDisabled);
+      ['nextClassBtn', 'nextClassBtnMobile'].forEach(id => document.getElementById(id).disabled = nextDisabled);
+
+      const container = document.getElementById('lessonContainer');
+      container.classList.remove('animate-content');
+      void container.offsetWidth; // trigger reflow
+      container.classList.add('animate-content');
+
+      container.innerHTML = `
+        <!-- Hero Header Card -->
+        <section class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-xs">
+          <div class="flex flex-wrap items-center gap-2 mb-3">
+            <span class="px-3 py-1 rounded-full text-xs font-bold bg-lavender-100 text-lavender-700">
+              Clase ${lesson.num}
+            </span>
+            <span class="text-xs text-slate-400 font-medium">${lesson.unit}</span>
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+            ${lesson.title}
+          </h2>
+          <p class="text-sm sm:text-base text-slate-600 mt-1.5 leading-relaxed">
+            ${lesson.subtitle}
+          </p>
+          <div class="flex flex-wrap gap-1.5 mt-4">
+            ${lesson.tags.map(t => `<span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 text-[11px] font-medium">#${t}</span>`).join('')}
+          </div>
+        </section>
+
+        <!-- Teoría Fundamental -->
+        <section class="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/80 shadow-xs space-y-4">
+          <div class="flex items-center gap-2.5 border-b border-slate-100 pb-3">
+            <div class="w-8 h-8 rounded-xl bg-lavender-100 text-lavender-700 flex items-center justify-center">
+              <i data-lucide="book-open" class="w-4 h-4"></i>
+            </div>
+            <h3 class="font-bold text-slate-800 text-base sm:text-lg">Fundamentos Teóricos y Definiciones</h3>
+          </div>
+          ${lesson.theory}
+        </section>
+
+        <!-- Laboratorio Interactivo -->
+        <section class="bg-white rounded-3xl p-6 sm:p-7 border-2 border-lavender-200/80 shadow-xs space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div class="flex items-center gap-2.5">
+              <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-lavender-500 to-indigo-500 text-white flex items-center justify-center shadow-xs">
+                <i data-lucide="cpu" class="w-4 h-4"></i>
+              </div>
+              <div>
+                <span class="text-[10px] font-bold uppercase tracking-wider text-lavender-600 block">Laboratorio Interactivo</span>
+                <h3 class="font-bold text-slate-800 text-base sm:text-lg">${lesson.interactiveTitle}</h3>
+              </div>
+            </div>
+          </div>
+          ${lesson.interactiveHTML}
+        </section>
+
+        <!-- Ejemplo Resuelto USM -->
+        <section class="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/80 shadow-xs space-y-4">
+          <div class="flex items-center gap-2.5 border-b border-slate-100 pb-3">
+            <div class="w-8 h-8 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center">
+              <i data-lucide="pen-tool" class="w-4 h-4"></i>
+            </div>
+            <h3 class="font-bold text-slate-800 text-base sm:text-lg">Ejemplo Resuelto Paso a Paso (MAT061)</h3>
+          </div>
+          ${lesson.example}
+        </section>
+
+        <!-- Autoevaluación Rápida -->
+        <section class="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/80 shadow-xs space-y-4">
+          <div class="flex items-center gap-2.5 border-b border-slate-100 pb-3">
+            <div class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
+              <i data-lucide="help-circle" class="w-4 h-4"></i>
+            </div>
+            <h3 class="font-bold text-slate-800 text-base sm:text-lg">Autoevaluación Rápida</h3>
+          </div>
+          <div class="space-y-4">
+            ${lesson.quiz.map((item, qIdx) => `
+              <div class="p-4 rounded-2xl bg-slate-50/90 border border-slate-200/80 space-y-3" id="quizBox_${qIdx}">
+                <p class="text-sm font-semibold text-slate-800">${qIdx + 1}. ${item.q}</p>
+                <div class="grid grid-cols-1 gap-2">
+                  ${item.options.map((opt, oIdx) => `
+                    <button
+                      onclick="answerQuiz(${num}, ${qIdx}, ${oIdx})"
+                      id="qOpt_${qIdx}_${oIdx}"
+                      class="w-full text-left px-4 py-2.5 rounded-xl bg-white border border-slate-200 hover:border-lavender-400 hover:bg-lavender-50/50 text-xs sm:text-sm text-slate-700 transition"
+                    >
+                      ${opt}
+                    </button>
+                  `).join('')}
+                </div>
+                <div id="qFeedback_${qIdx}" class="hidden text-xs p-3 rounded-xl"></div>
+              </div>
+            `).join('')}
+          </div>
+        </section>
+      `;
+
+      // Renderizar iconos y KaTeX
+      lucide.createIcons();
+      renderSidebar(document.getElementById('searchInput').value);
+      updateProgressUI();
+
+      if (typeof renderMathInElement === 'function') {
+        renderMathInElement(container, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false }
+          ],
+          throwOnError: false
+        });
+      }
+
+      // Inicializar herramienta interactiva de la clase
+      if (lesson.initInteractive) {
+        lesson.initInteractive();
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================================
+    // LÓGICA DEL MINI-QUIZ
+    // =========================================================================
+    window.answerQuiz = (classNum, qIdx, selectedIdx) => {
+      const item = LESSONS[classNum].quiz[qIdx];
+      const isCorrect = selectedIdx === item.answer;
+
+      item.options.forEach((_, idx) => {
+        const btn = document.getElementById(`qOpt_${qIdx}_${idx}`);
+        btn.disabled = true;
+        btn.classList.remove('hover:border-lavender-400', 'hover:bg-lavender-50/50');
+        if (idx === item.answer) {
+          btn.classList.add('bg-emerald-50', 'border-emerald-400', 'text-emerald-900', 'font-semibold');
+        } else if (idx === selectedIdx && !isCorrect) {
+          btn.classList.add('bg-rose-50', 'border-rose-400', 'text-rose-900');
+        } else {
+          btn.classList.add('opacity-60');
+        }
+      });
+
+      const fb = document.getElementById(`qFeedback_${qIdx}`);
+      fb.classList.remove('hidden');
+      fb.className = `text-xs p-3 rounded-xl ${
+        isCorrect ? 'bg-emerald-100/80 text-emerald-900' : 'bg-rose-100/80 text-rose-900'
+      }`;
+      fb.innerHTML = `<strong>${isCorrect ? '¡Correcto!' : 'Revisa este concepto:'}</strong> ${item.explanation}`;
+
+      if (typeof renderMathInElement === 'function') {
+        renderMathInElement(fb, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false }
+          ],
+          throwOnError: false
+        });
+      }
+    };
+
+    // =========================================================================
+    // EVENT LISTENERS GLOBALES
+    // =========================================================================
+    function openMobileSidebar() {
+      document.getElementById('sidebar').classList.remove('-translate-x-full');
+      document.getElementById('sidebarOverlay').classList.remove('hidden');
+    }
+
+    function closeMobileSidebar() {
+      document.getElementById('sidebar').classList.add('-translate-x-full');
+      document.getElementById('sidebarOverlay').classList.add('hidden');
+    }
+
+    document.getElementById('mobileMenuBtn').addEventListener('click', openMobileSidebar);
+    document.getElementById('closeSidebarBtn').addEventListener('click', closeMobileSidebar);
+    document.getElementById('sidebarOverlay').addEventListener('click', closeMobileSidebar);
+
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      renderSidebar(e.target.value);
+    });
+
+    const toggleComplete = () => {
+      if (completedClasses.has(currentClassNum)) {
+        completedClasses.delete(currentClassNum);
+      } else {
+        completedClasses.add(currentClassNum);
+      }
+      saveProgress();
+      renderSidebar(document.getElementById('searchInput').value);
+    };
+
+    document.getElementById('markCompleteBtn').addEventListener('click', toggleComplete);
+    document.getElementById('markCompleteBtnMobile').addEventListener('click', toggleComplete);
+
+    const goPrev = () => { if (currentClassNum > 9) selectLesson(currentClassNum - 1); };
+    const goNext = () => { if (currentClassNum < 25) selectLesson(currentClassNum + 1); };
+
+    document.getElementById('prevClassBtn').addEventListener('click', goPrev);
+    document.getElementById('prevClassBtnMobile').addEventListener('click', goPrev);
+    document.getElementById('nextClassBtn').addEventListener('click', goNext);
+    document.getElementById('nextClassBtnMobile').addEventListener('click', goNext);
+
+    document.getElementById('resetProgressBtn').addEventListener('click', () => {
+      completedClasses.clear();
+      saveProgress();
+      renderSidebar(document.getElementById('searchInput').value);
+    });
+
+    // Inicialización al cargar KaTeX y DOM
+    window.addEventListener('DOMContentLoaded', () => {
+      const waitKatex = setInterval(() => {
+        if (typeof renderMathInElement === 'function') {
+          clearInterval(waitKatex);
+          selectLesson(9);
+        }
+      }, 50);
+    });
+  </script>
+</body>
+</html>
